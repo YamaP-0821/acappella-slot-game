@@ -64,15 +64,20 @@
           <span class="mt l1" data-t="アカペラ人生">アカペラ人生</span>
           <span class="mt silver l2" data-t="スロット">スロット</span>
         </h1>
-        <p>同期のアカペラー <b><span class="cohort">10,000</span>人</b> の1人になる。大学4年間＋社会人3年</p>
+        <p>同期のアカペラー <b><span class="cohort">20,000</span>人</b> の1人になる。大学4年間＋社会人3年</p>
         <p class="goalbanner" id="goalText"></p>
       </div>
       <div class="card">
         <label class="lbl" for="nm" style="margin-top:0">名前</label>
         <input type="text" id="nm" maxlength="10" placeholder="空欄ならランダム" autocomplete="off">
+        <span class="lbl">どの地方のアカペラー？</span>
+        <div class="regions" id="regions" role="group" aria-label="地方"></div>
+        <label class="lbl" for="bandName">最初に組むバンドの名前</label>
+        <input type="text" id="bandName" maxlength="16" placeholder="空欄ならランダム" autocomplete="off">
         <span class="lbl">どのパートで生きる？</span>
         <div class="parts" id="parts"></div>
         <button class="btn" id="go" type="button">新歓に行く</button>
+        <button class="btn ghost zukan-open" type="button">図鑑を見る</button>
       </div>
     </section>
 
@@ -97,7 +102,7 @@
           <div class="bottom">
             <div class="tot"><small>総合</small><b id="tot">0</b></div>
             <button class="spinb" id="spin" type="button">回す</button>
-            <div class="rk"><small>同期 <span class="cohort">10,000</span>人中</small><b id="rank">-</b></div>
+            <div class="rk"><small>全国 <span class="cohort">20,000</span>人中</small><b id="rank">-</b><small id="rankR"></small></div>
           </div>
           <div class="marq" id="marq" aria-live="polite"></div>
           <!-- 液晶の演出（予告・カットイン・大当たりの文字） -->
@@ -132,7 +137,9 @@
           <a class="btn line" id="lineshare" href="#" target="_blank" rel="noopener">LINEで送る</a>
         </div>
       </div>
+      <p class="zk-new" id="zkNew"></p>
       <button class="btn" type="button" id="again">もう1回</button>
+      <button class="btn ghost zukan-open" type="button">図鑑を見る</button>
       <p class="note">保存したいときは画面をスクリーンショットしてね。</p>
     </section>
   </div>

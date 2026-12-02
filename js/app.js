@@ -256,10 +256,11 @@
   }
   function paintHud() {
     $("#yr").textContent = L.done ? "おつかれさま" : E.label(L.turn);
-    $("#env").textContent = `${L.turn >= 16 ? "社会人バンド" : L.mode === "gachi" ? C.gachi.name : C.naka.name}「${L.band}」　${L.P.name}`;
+    $("#env").textContent = `${C.regions[L.region].name}／${L.P.name}／「${L.band}」${L.bands.length > 1 ? "ほか" : ""}｜バンド${L.bands.length}/${C.bands.max}${L.mode === "gachi" && L.turn < 16 ? "（" + C.gachi.name + "あり）" : ""}`;
     $("#ttl").textContent = L.done ? "" : `${E.label(L.turn)}の成長`;
     $("#tot").textContent = E.total(L);
     $("#rank").textContent = L.turn ? E.rank(L).toLocaleString() + "位" : "-";
+    $("#rankR").textContent = L.turn ? `${C.regions[L.region].name} ${E.rankRegion(L).toLocaleString()}位／${E.regionN(L).toLocaleString()}人` : `${C.regions[L.region].name} ${E.regionN(L).toLocaleString()}人`;
     $("#role").textContent = C.roles[L.role];
     paintRail(); drawAbil(); paintGoal();
     $("#cab").classList.toggle("rush", L.rush > 0);
@@ -311,7 +312,7 @@
         await sleep(700 + t * 140);
         // 復活：虹の「＋0から復活」に加えて、赤・金・虹のリーチでもときどきハズレに見せてから復活する（結果は変わらない）
         if (i === o.revive) await reviveSeq(i, t, o.gains[i], true);
-        else if (Math.random() < (t === 4 ? 0.25 : t === 5 ? 0.35 : 0.3)) await reviveSeq(i, t, o.gains[i], false);
+        else if (Math.random() < (t === 4 ? 0.25 : t === 5 ? 0.35 : 0.3)) { L.counts.fakeRevive = (L.counts.fakeRevive || 0) + 1; await reviveSeq(i, t, o.gains[i], false); }
         else { stopReel(i, t, o.gains[i]); if (t >= 5) { strobe(t >= 6 ? RAINBOW : GOLD, t >= 6 ? 8 : 5); shake(true); rays("rb"); } }
         $("#cab").classList.remove("hot"); await sleep(250);
       }
@@ -324,6 +325,9 @@
     for (let i = 0; i < 6; i++) paintPlate(i, true);
     const gain = E.total(L) - before, top = o.gains.indexOf(Math.max(...o.gains));
     const prevRole = L.role;
+    // 新しいバンドからの誘い（上限5）
+    const joined = E.tryJoin(L, o.best);
+    L.maxBands = Math.max(L.maxBands || 1, L.bands.length);
     L.role = E.calcRole(L);
     log(E.label(L.turn - 1) + (o.rush === "in" ? "　RUSH突入" : "") + (o.freeze ? "　フリーズ" : "") + (o.bloom ? "　全開花" : ""), `総合 +${gain}（いちばん伸びたのは${L.P.stats[top]} +${o.gains[top]}）`);
     marq(seasonText(L.turn - 1, gain));
@@ -331,6 +335,12 @@
     if (gain >= 25) { retrig($("#tot"), "glow"); S.kira(12, 0.8); }
     // 季節の終わりのできごと（大会など）が終わるまでは、いまの季節のまま表示する
     $("#yr").textContent = E.label(L.turn - 1); $("#ttl").textContent = `${E.label(L.turn - 1)}の成長`;
+    if (joined) {
+      await sleep(400); S.good(); flash("#ffe066");
+      word(`${L.bands.length}バンド目！`, Math.min(6, 3 + L.bands.length - 1));
+      log(E.label(L.turn - 1), `バンド「${joined}」からも誘われた（バンド数 ${L.bands.length}/${C.bands.max}）`);
+      await sleep(1100);
+    }
     if (L.role !== prevRole && L.turn > 3) {
       await sleep(500);
       const up = L.role > prevRole;
@@ -467,7 +477,7 @@
         log(E.label(t), "引退ライブ。最後の1曲を歌いきった");
         // 社会人で続けるかは先に決めてから、結果だけ表示する
         const go = Math.random() < E.shakaiP(L);
-        if (go) { L.shakai = true; L.end = 19; L.band = E.bandName(); S.good(); flash("#ffe066"); }
+        if (go) { L.shakai = true; L.end = 19; L.band = E.bandName(); L.bands = [L.band]; S.good(); flash("#ffe066"); }
         else S.small(2);
         await modal(`<p>卒業</p><h2>${go ? "社会人になっても、アカペラを続ける！" : "卒業とともにアカペラを引退"}</h2>${go ? `<p>社会人バンド「${esc(L.band)}」を結成した。</p>` : "<p>4年間おつかれさまでした。</p>"}<button class="btn" data-v="1" type="button">次へ</button>`);
         if (go) log("卒業", `社会人バンド「${L.band}」を結成`);
@@ -484,8 +494,9 @@
       <button class="choice" type="button" data-v="gachi"><b>${esc(G.name)}に入る</b><ul><li>伸び×${G.growMul}、金・虹が出やすい</li><li>大会は毎回出場、チームの強さが上がる</li><li>主力・エースの枠はせまい</li></ul></button>
       <button class="choice" type="button" data-v="naka"><b>${esc(N.name)}に残る</b><ul><li>伸びは普通、退部しにくい</li><li>大会は見送ることもある</li><li>社会人でも続けやすい</li></ul></button></div><p class="note">どちらを選んでも、優勝にもプロにも道はある。</p>`);
     L.mode = v;
-    if (v === "gachi") L.band = E.bandName();
-    log(when, v === "gachi" ? `${G.name}「${L.band}」に加入` : `誘いを断って${N.name}に残った`);
+    let nb = "";
+    if (v === "gachi") { nb = E.bandName(); if (L.bands.length < C.bands.max) L.bands.push(nb); else L.bands[L.bands.length - 1] = nb; L.role = E.calcRole(L); }
+    log(when, v === "gachi" ? `${G.name}「${nb}」にも加入（バンド数 ${L.bands.length}/${C.bands.max}）` : `誘いを断って${N.name}に残った`);
   }
 
   /* =================== 結果 =================== */
@@ -495,8 +506,9 @@
     const cn = C.contests;
     $("#frame").className = "result fr-" + r.tier;
     $("#rc").innerHTML = `<div class="tier">${TN[r.tier]}カード</div><h2>${esc(r.title)}</h2><div style="color:var(--sub);font-weight:700">${esc(L.name)}／${esc(L.P.name)}／${esc(L.band)}</div>
-      <div class="stats"><div><small>総合</small><b>${E.total(L)}</b></div><div><small>同期 ${C.cohort.toLocaleString()}人中</small><b>${E.rank(L).toLocaleString()}位</b></div>
-      <div><small>素質</small><b>設定${L.talent + 1}</b></div><div><small>成長型</small><b>${esc(C.growthTypes.names[L.gtype])}</b></div></div>
+      <div class="stats"><div><small>総合</small><b>${E.total(L)}</b></div><div><small>全国 ${C.cohort.toLocaleString()}人中</small><b>${E.rank(L).toLocaleString()}位</b></div>
+      <div><small>${esc(C.regions[L.region].name)} ${E.regionN(L).toLocaleString()}人中</small><b>${E.rankRegion(L).toLocaleString()}位</b></div><div><small>バンド数</small><b>${L.bands.length} / ${C.bands.max}</b></div>
+      <div><small>素質</small><b>${esc(C.talent.names[L.talent])}</b></div><div><small>成長型</small><b>${esc(C.growthTypes.names[L.gtype])}</b></div></div>
       <div class="rows" style="margin-top:12px;text-align:left">${rowsHTML()}</div>
       <table class="cts"><tr><td>アカペラ歴</td><td>${r.career}</td></tr><tr><td>最後の立場</td><td>${esc(C.roles[L.role])}</td></tr>
       <tr><td>ゴール（3大会優勝）</td><td>${["agp", "aks", "jaf"].filter((k) => b[k] === 4).length} / 3</td></tr><tr><td>${esc(cn.agp.name)}（夏）</td><td>${pl(b.agp)}</td></tr><tr><td>${esc(cn.aks.name)}（冬）</td><td>${pl(b.aks)}</td></tr><tr><td>${esc(cn.jaf.name)}（春）</td><td>${pl(b.jaf)}</td></tr>
@@ -504,17 +516,26 @@
     // シェア用の文字（テンプレートに入れる値）
     const won = ["agp", "aks", "jaf"].filter((k) => b[k] === 4).length, top = L.vals.indexOf(Math.max(...L.vals));
     L.shareVars = {
-      称号: r.title, カード: TN[r.tier], 名前: L.name, パート: L.P.name, バンド: L.band, 総合: E.total(L), 人数: C.cohort.toLocaleString(),
-      順位: E.rank(L).toLocaleString(), 上位: Math.max(0.1, +((E.rank(L) / C.cohort) * 100).toFixed(1)), 素質: L.talent + 1, 成長型: C.growthTypes.names[L.gtype],
+      称号: r.title, カード: TN[r.tier], 名前: L.name, パート: L.P.name, バンド: L.band, バンド数: L.bands.length, 総合: E.total(L), 人数: C.cohort.toLocaleString(),
+      地方: C.regions[L.region].name, 地方人数: E.regionN(L).toLocaleString(), 地方順位: E.rankRegion(L).toLocaleString(),
+      順位: E.rank(L).toLocaleString(), 上位: Math.max(0.1, +((E.rank(L) / C.cohort) * 100).toFixed(1)), 素質: C.talent.names[L.talent], 成長型: C.growthTypes.names[L.gtype],
       AGP: pl(b.agp), アカスパ: pl(b.aks), JAF: pl(b.jaf), ゴール: won, 残り: 3 - won, 歴: r.career,
       最高能力: `${L.P.stats[top]}${E.gradeOf(L.vals[top])[1]}`, URL: location.href.split("#")[0], タグ: C.shareTag,
     };
     renderShare(0);
+    const zk = zukanRecord(L, r);
+    $("#zkNew").innerHTML = zk.added.length
+      ? `<b>図鑑に ${zk.added.length} 件追加！</b>（${zk.got} / ${zk.all}）<span>${zk.added.map((x) => esc(x)).join("・")}</span>`
+      : `図鑑 ${zk.got} / ${zk.all}（新しい発見はなし）`;
     show("res");
     if (r.tier !== "n") { const t = r.tier === "r" ? 4 : r.tier === "sr" ? 5 : 6; S.party(Math.max(5, t)); if (t >= 5) { party(t); strobe(t >= 6 ? RAINBOW : GOLD, 6); rays(t >= 6 ? "rb" : "on"); } } else S.small(2);
   }
 
   function show(n) { clearFx(); document.querySelectorAll("section").forEach((s) => s.classList.toggle("on", s.id === "s-" + n)); window.scrollTo({ top: 0 }); }
+  let region = 1; // 最初は東北を選んだ状態
+  function renderRegions() {
+    $("#regions").innerHTML = C.regions.map((g, i) => `<button class="region" type="button" data-i="${i}" aria-pressed="${i === region}"><b>${esc(g.name)}</b><span>${g.n.toLocaleString()}人</span></button>`).join("");
+  }
   function renderParts() {
     $("#parts").innerHTML = C.parts.map((p, i) => `<button class="part" type="button" data-i="${i}" aria-pressed="${i === part}"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span><span>${esc(p.stats.join("・"))}</span></button>`).join("");
   }
@@ -522,10 +543,10 @@
   function start() {
     // 名前が空欄なら、ランダムに作る
     const name = ($("#nm").value.trim() || randomName()).slice(0, 10);
-    L = E.newLife(part, name);
+    L = E.newLife(part, name, region, $("#bandName").value.trim().slice(0, 16));
     $("#log").innerHTML = "";
     buildReels(); paintHud(); marq(C.startText);
-    log("入部前", `${C.parts[part].name}で生きると決めた。素質と成長型はまだ誰も知らない`);
+    log("入部前", `${C.regions[region].name}の${C.parts[part].name}として生きると決めた。素質と成長型はまだ誰も知らない`);
     show("play"); S.good(); $("#spin").disabled = false;
   }
   function copyText(t) {
@@ -538,9 +559,103 @@
   // どのボタンを押しても「チャリーン」（回すボタンは専用の音）
   document.addEventListener("pointerdown", (e) => { const b = e.target.closest("button, a.btn"); if (b && b.id !== "spin" && !b.disabled) S.btn(); });
   $("#parts").addEventListener("click", (e) => { const b = e.target.closest(".part"); if (!b) return; part = +b.dataset.i; renderParts(); });
+  document.querySelectorAll(".zukan-open").forEach((b) => b.addEventListener("click", openZukan));
+  $("#regions").addEventListener("click", (e) => { const b = e.target.closest(".region"); if (!b) return; region = +b.dataset.i; renderRegions(); });
   $("#go").addEventListener("click", start);
   $("#spin").addEventListener("click", spinTurn);
   $("#again").addEventListener("click", () => { L = null; show("start"); });
+  /* =================== 図鑑（このブラウザに記録が残る） =================== */
+  const ZK_KEY = "acaslot-zukan";
+  function zkLoad() { try { return JSON.parse(localStorage.getItem(ZK_KEY)) || {}; } catch (e) { return {}; } }
+  function zkSave(z) { try { localStorage.setItem(ZK_KEY, JSON.stringify(z)); } catch (e) {} }
+  // 図鑑の項目（カテゴリ → 項目。hint はまだ見つけていないときに出るヒント）
+  function zkCatalog() {
+    const T = C.titles, cn = C.contests;
+    return [
+      { cat: "称号", items: [
+        { id: "t_triple", name: T.triple, hint: "3大会すべてで優勝" },
+        { id: "t_pro", name: T.pro, hint: "社会人で頂点へ" },
+        { id: "t_multi", name: T.multi, hint: "2つの大会で優勝" },
+        { id: "t_champ_agp", name: T.champ.replace("{大会}", cn.agp.name), hint: cn.agp.name + "で優勝" },
+        { id: "t_champ_aks", name: T.champ.replace("{大会}", cn.aks.name), hint: cn.aks.name + "で優勝" },
+        { id: "t_champ_jaf", name: T.champ.replace("{大会}", cn.jaf.name), hint: cn.jaf.name + "で優勝" },
+        { id: "t_freeze", name: T.freeze, hint: "めったに起きないあの演出" },
+        { id: "t_prize", name: T.prize, hint: "本選で入賞" },
+        { id: "t_sRank", name: T.sRank.replace("{能力}", "○○").replace("{パート}", ""), hint: "能力をSランクに" },
+        { id: "t_shakai", name: T.shakai, hint: "社会人でも歌い続ける" },
+        { id: "t_honsen", name: T.honsen, hint: "本選に出場" },
+        { id: "t_face", name: T.face, hint: "同期の上位2割で卒業" },
+        { id: "t_quit_1", name: T.quit.replace("{時期}", "1年の冬"), hint: "1年でサークルを…" },
+        { id: "t_quit_2", name: T.quit.replace("{時期}", "2年の冬"), hint: "2年でサークルを…" },
+        { id: "t_quit_3", name: T.quit.replace("{時期}", "3年の冬"), hint: "3年でサークルを…" },
+        { id: "t_retire", name: T.retire, hint: "4年間を走りきる" },
+      ] },
+      { cat: "素質", items: C.talent.names.map((n, i) => ({ id: "tal" + i, name: n, hint: "素質はランダム" })) },
+      { cat: "成長型", items: C.growthTypes.names.map((n, i) => ({ id: "gt" + i, name: n, hint: "成長型はランダム" })) },
+      { cat: "パート", items: C.parts.map((p, i) => ({ id: "part" + i, name: p.name, hint: "このパートで遊ぶ", open: true })) },
+      { cat: "地方", items: C.regions.map((g, i) => ({ id: "reg" + i, name: g.name, hint: "この地方で遊ぶ", open: true })) },
+      { cat: "できごと", items: [
+        { id: "e_freeze", name: "フリーズ", hint: "6本とも…？" },
+        { id: "e_bloom", name: "全開花", hint: "6本とも赤以上" },
+        { id: "e_rush", name: C.rush.name, hint: "成長型によって入りやすい時期がある" },
+        { id: "e_revive0", name: "＋0から復活", hint: "虹が…いったん消える？" },
+        { id: "e_revive", name: "リーチからの復活", hint: "ハズレに見えても終わりじゃない" },
+        { id: "e_revival", name: "敗者復活", hint: "2次予選で負けたあとに" },
+        { id: "e_revivalFail", name: "敗者復活ならず", hint: "ルーレットがそろわない" },
+        { id: "e_inkare", name: C.gachi.name + "加入", hint: "2・3年の冬に上位15%なら" },
+        { id: "e_bands5", name: "5バンド掛け持ち", hint: "バンドを上限まで" },
+        { id: "e_shakai", name: "社会人アカペラー", hint: "卒業後も続ける" },
+        { id: "e_pro", name: "プロデビュー", hint: "社会人3年目に…" },
+        { id: "e_triple", name: "三冠達成", hint: "このゲームのゴール" },
+      ] },
+    ];
+  }
+  // 1回の人生で見つけたものを記録して、新しく増えたものを返す
+  function zukanRecord(L, r) {
+    const z = zkLoad(), seen = z.seen || {}, c = L.counts, add = [];
+    const won = ["agp", "aks", "jaf"].filter((k) => L.best[k] === 4).length;
+    const got = ["t_" + r.key, "tal" + L.talent, "gt" + L.gtype, "part" + L.part, "reg" + L.region];
+    if (c.freeze) got.push("e_freeze");
+    if (c.bloom) got.push("e_bloom");
+    if (c.rush) got.push("e_rush");
+    if (c.revive) got.push("e_revive0");
+    if (c.fakeRevive) got.push("e_revive");
+    if (c.revival) got.push("e_revival");
+    if (c.revivalFail) got.push("e_revivalFail");
+    if (L.mode === "gachi") got.push("e_inkare");
+    if (L.maxBands >= 5 || L.bands.length >= 5) got.push("e_bands5");
+    if (L.shakai) got.push("e_shakai");
+    if (L.pro) got.push("e_pro");
+    if (won === 3) got.push("e_triple");
+    const names = {};
+    zkCatalog().forEach((g) => g.items.forEach((it) => (names[it.id] = it.name)));
+    got.forEach((id) => { if (names[id] && !seen[id]) { seen[id] = Date.now(); add.push(names[id]); } });
+    z.seen = seen;
+    z.plays = (z.plays || 0) + 1;
+    z.bestTotal = Math.max(z.bestTotal || 0, E.total(L));
+    z.bestRank = Math.min(z.bestRank || Infinity, E.rank(L));
+    z.triples = (z.triples || 0) + (won === 3 ? 1 : 0);
+    zkSave(z);
+    const all = Object.keys(names).length, have = Object.keys(seen).filter((k) => names[k]).length;
+    return { added: add, got: have, all };
+  }
+  function openZukan() {
+    const z = zkLoad(), seen = z.seen || {}, cats = zkCatalog();
+    let all = 0, have = 0;
+    const body = cats.map((g) => {
+      const n = g.items.filter((it) => seen[it.id]).length;
+      all += g.items.length; have += n;
+      return `<div class="zk-cat"><h4>${esc(g.cat)} <small>${n} / ${g.items.length}</small></h4><div class="zk-grid">${g.items.map((it) => seen[it.id]
+        ? `<div class="zk got"><b>${esc(it.name)}</b></div>`
+        : `<div class="zk"><b>${it.open ? esc(it.name) : "？？？"}</b><small>${esc(it.hint)}</small></div>`).join("")}</div></div>`;
+    }).join("");
+    const pct = all ? Math.round((have / all) * 100) : 0;
+    modal(`<p>アカペラ人生スロット</p><h2>図鑑</h2>
+      <div class="zk-bar"><i style="width:${pct}%"></i><span>${have} / ${all}（${pct}%）</span></div>
+      <div class="zk-rec"><span>遊んだ回数 <b>${z.plays || 0}</b></span><span>最高総合 <b>${z.bestTotal || "-"}</b></span><span>最高全国順位 <b>${z.bestRank && isFinite(z.bestRank) ? z.bestRank.toLocaleString() + "位" : "-"}</b></span><span>三冠 <b>${z.triples || 0}回</b></span></div>
+      ${body}<button class="btn" data-v="1" type="button">閉じる</button>`);
+  }
+
   /* シェア：テンプレートを選ぶ → 文を確認・手直し → コピー／X／LINE */
   function fillTemplate(text) { return text.replace(/\{([^{}]+)\}/g, (m, k) => (L.shareVars[k] != null ? String(L.shareVars[k]) : m)); }
   function renderShare(sel) {
@@ -571,4 +686,5 @@
   E.buildTable();
   bulbs();
   renderParts();
+  renderRegions();
 })();

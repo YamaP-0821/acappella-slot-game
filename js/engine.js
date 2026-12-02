@@ -27,13 +27,13 @@ var E = (function () {
   const label = (t) => (t < 16 ? `大学${Math.floor(t / 4) + 1}年 ${SEASON[t % 4]}` : `社会人${t - 15}年目`);
 
   /* ---- 新しい人生 ---- */
-  function newLife(part, name) {
-    const good = rnd(0, 5), bad = (good + rnd(1, 5)) % 6;
+  function newLife(part, name, region = 0, firstBand = "") {
+    const good = rnd(0, 5), bad = (good + rnd(1, 5)) % 6, band = firstBand || bandName();
     return {
-      part, P: C.parts[part], name,
+      part, P: C.parts[part], name, region, bands: [band],
       vals: [0, 1, 2, 3, 4, 5].map(() => rnd(C.reel.startMin, C.reel.startMax)),
       good, bad, talent: pickW(C.talent.p), gtype: pickW(C.growthTypes.p),
-      turn: 0, rush: 0, mode: "naka", band: bandName(), lamps: [], rushT: [], role: 0,
+      turn: 0, rush: 0, mode: "naka", band, lamps: [], rushT: [], role: 0,
       best: { agp: -1, aks: -1, jaf: -1 }, yearBest: -1,
       quit: null, shakai: false, pro: false, end: 16, done: false,
       counts: { gold: 0, rainbow: 0, rush: 0, revive: 0, freeze: 0, bloom: 0 },
@@ -108,21 +108,36 @@ var E = (function () {
     while (lo2 < c.length && c[lo2] === v) lo2++;
     return (lo + lo2) / 2 / c.length;
   }
+  // 全国順位と地方順位（地方の中でも同じ分布と考えて、地方の人数で数える）
   const rank = (L) => clamp(Math.round((1 - percentile(L)) * C.cohort), 1, C.cohort);
+  const regionN = (L) => C.regions[L.region].n;
+  const rankRegion = (L) => clamp(Math.round((1 - percentile(L)) * regionN(L)), 1, regionN(L));
 
-  /* ---- 立場 ---- */
+  /* ---- 立場：最初の季節は見習い、そのあとはバンドの数で決まる ---- */
   function calcRole(L) {
-    const t = L.turn;
-    if (t <= 2) return 0;
-    const p = percentile(L), y = Math.min(3, Math.floor((t - 1) / 4)), h = L.mode === "gachi" ? C.gachi.roleHarder : 0;
-    return p >= 0.94 - 0.03 * y + h ? 4 : p >= 0.7 - 0.07 * y + h ? 3 : p >= 0.35 - 0.08 * y + h ? 2 : 1;
+    if (L.turn <= 2) return 0;
+    return Math.min(C.roles.length - 1, L.bands.length);
+  }
+  /* ---- 新しいバンドからの誘い（上限まで） ---- */
+  function tryJoin(L, best) {
+    const B = C.bands;
+    if (L.bands.length >= B.max) return null;
+    const p = percentile(L);
+    let prob = B.base + B.perRank * p * p + (best >= 5 ? B.hitBonus : 0) + (best >= 6 ? B.hitBonus : 0);
+    if (L.turn > 16) prob *= B.shakaiMul;
+    if (Math.random() >= prob) return null;
+    let name;
+    do { name = bandName(); } while (L.bands.includes(name));
+    L.bands.push(name);
+    return name;
   }
 
   /* ---- 大会：チームの強さと相手の強さで1ラウンドずつ ---- */
   function contest(L, key) {
     const c = C.contests[key], y = L.turn > 16 ? 3 : Math.floor((L.turn - 1) / 4);
     if (L.mode === "naka" && Math.random() < C.naka.skipP) return { skip: true, c };
-    const th = invPhi(percentile(L)) + (L.mode === "gachi" ? C.gachi.teamBonus : 0) - (3 - y) * 0.35 + gauss() * 0.45;
+    // チームの強さ：同期の中での位置＋バンドの数＋インカレ−学年の若さ＋運
+    const th = invPhi(percentile(L)) + C.bands.contestBonus[Math.min(L.bands.length, 5) - 1] + (L.mode === "gachi" ? C.gachi.teamBonus : 0) - (3 - y) * 0.35 + gauss() * 0.45;
     const rounds = [], pass = (k) => Math.random() < sigmoid(1.7 * (th - c.opp[k]));
     let pl = 0;
     // 動画1次予選 → 地域2次予選（負けたらそこで終わり）
@@ -135,6 +150,7 @@ var E = (function () {
           const ok = Math.random() < C.revival.win;
           rounds.push({ n: C.revival.name, win: ok, txt: ok ? "復活" : "敗退", revival: true });
           if (ok) { pl = 2; L.counts.revival = (L.counts.revival || 0) + 1; }
+          else L.counts.revivalFail = (L.counts.revivalFail || 0) + 1;
         }
         break;
       }
@@ -170,23 +186,24 @@ var E = (function () {
     const T = C.titles, b = L.best, best = Math.max(b.agp, b.aks, b.jaf);
     const won = ["agp", "aks", "jaf"].filter((k) => b[k] === 4);
     const top = Math.max(...L.vals), ti = L.vals.indexOf(top);
-    let tier, title;
+    let tier, title, key;
     // ゴール：3大会すべてで優勝（三冠）がいちばん上
-    if (won.length >= 3) { tier = "ur"; title = T.triple; }
-    else if (L.pro) { tier = "ur"; title = T.pro; }
-    else if (won.length >= 2) { tier = "ssr"; title = T.multi; }
-    else if (won.length) { tier = "ssr"; title = T.champ.replace("{大会}", C.contests[won[0]].name); }
-    else if (L.counts.freeze) { tier = "ssr"; title = T.freeze; }
-    else if (best === 3) { tier = "sr"; title = T.prize; }
-    else if (top >= 90) { tier = "sr"; title = T.sRank.replace("{能力}", L.P.stats[ti]).replace("{パート}", L.P.name); }
-    else if (L.shakai) { tier = "r"; title = T.shakai; }
-    else if (best === 2) { tier = "r"; title = T.honsen; }
-    else if (!L.quit && percentile(L) >= 0.8) { tier = "r"; title = T.face; }
-    else if (L.quit) { tier = "n"; title = T.quit.replace("{時期}", L.quit.replace("大学", "")); }
-    else { tier = "n"; title = T.retire; }
+    // key は図鑑で使う名前
+    if (won.length >= 3) { tier = "ur"; title = T.triple; key = "triple"; }
+    else if (L.pro) { tier = "ur"; title = T.pro; key = "pro"; }
+    else if (won.length >= 2) { tier = "ssr"; title = T.multi; key = "multi"; }
+    else if (won.length) { tier = "ssr"; title = T.champ.replace("{大会}", C.contests[won[0]].name); key = "champ_" + won[0]; }
+    else if (L.counts.freeze) { tier = "ssr"; title = T.freeze; key = "freeze"; }
+    else if (best === 3) { tier = "sr"; title = T.prize; key = "prize"; }
+    else if (top >= 90) { tier = "sr"; title = T.sRank.replace("{能力}", L.P.stats[ti]).replace("{パート}", L.P.name); key = "sRank"; }
+    else if (L.shakai) { tier = "r"; title = T.shakai; key = "shakai"; }
+    else if (best === 2) { tier = "r"; title = T.honsen; key = "honsen"; }
+    else if (!L.quit && percentile(L) >= 0.8) { tier = "r"; title = T.face; key = "face"; }
+    else if (L.quit) { tier = "n"; title = T.quit.replace("{時期}", L.quit.replace("大学", "")); key = "quit_" + L.quit.replace(/\D/g, ""); }
+    else { tier = "n"; title = T.retire; key = "retire"; }
     const career = L.quit ? `大学1年春〜${L.quit}` : L.shakai ? "大学4年間＋社会人3年" : "大学4年間";
-    return { tier, title, career };
+    return { tier, title, career, key };
   }
 
-  return { TURNS, gradeOf, total, bandName, label, newLife, rollTurn, yokoku, apply, buildTable, percentile, rank, calcRole, contest, quitP, shakaiP, proP, result };
+  return { TURNS, gradeOf, total, bandName, label, newLife, rollTurn, yokoku, apply, buildTable, percentile, rank, rankRegion, regionN, calcRole, tryJoin, contest, quitP, shakaiP, proP, result };
 })();
