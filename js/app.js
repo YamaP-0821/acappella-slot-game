@@ -344,9 +344,11 @@
     if (L.done) return finish();
     paintHud(); $("#spin").disabled = false;
   }
+  // 季節のできごと：候補の中からランダムに1つ（文字1つだけでも動く）
+  const pickText = (v) => (Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v);
   function seasonText(t, g) {
-    if (t >= 16) return `${C.shakaiText.replace("{n}", t - 15)}。総合 +${g}`;
-    return `${C.seasonText[Math.floor(t / 4)][t % 4].replace("{band}", L.band)}。総合 +${g}`;
+    const raw = t >= 16 ? pickText(C.shakaiText[t - 16] || C.shakaiText) : pickText(C.seasonText[Math.floor(t / 4)][t % 4]);
+    return `${String(raw).replace("{band}", L.band).replace("{n}", t - 15)}。総合 +${g}`;
   }
 
   /* =================== 季節の終わりのできごと =================== */
@@ -366,6 +368,40 @@
       return `<span class="cup${won ? " won" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v3h3v2a5 5 0 0 1-5 5h-.3A5 5 0 0 1 13 15.8V18h3v3H8v-3h3v-2.2A5 5 0 0 1 8.3 13H8a5 5 0 0 1-5-5V6h3zM5 8a3 3 0 0 0 1 2.2V8zm14 0h-1v2.2A3 3 0 0 0 19 8z"/></svg><b>${esc(C.contests[k].name)}</b><small>${won ? "優勝" : v < 0 ? "未出場" : esc(C.places[v])}</small></span>`;
     }).join("");
   }
+  // 敗者復活ルーレット：ボタンを押すと3つの目が回り、そろえば本選出場（結果は先に決まっている）
+  async function roulette(win) {
+    const R = C.revival, sym = R.symbols, pickS = () => sym[Math.floor(Math.random() * sym.length)];
+    strobe(["#ff2a2a", "#ffe066"], 4, 60); S.yokoku(4);
+    $("#rds").insertAdjacentHTML("afterend", `<div class="roulette" id="rlt"><p class="rlt-t">${esc(R.name)}！ 目がそろえば本選出場</p>
+      <div class="rws"><div class="rw" id="rw0">？</div><div class="rw" id="rw1">？</div><div class="rw" id="rw2">？</div></div>
+      <button class="btn" type="button" id="rltBtn">ルーレットを回す</button></div>`);
+    await new Promise((res) => $("#rltBtn").addEventListener("click", res, { once: true }));
+    $("#rltBtn").disabled = true; $("#rltBtn").textContent = "回転中…";
+    // 出る目を決める：当たりは3つそろう／外れはリーチ（左右だけそろう）か、ばらばら
+    const a = pickS();
+    let goal;
+    if (win) goal = [a, a, a];
+    else if (Math.random() < 0.65) { let m; do { m = pickS(); } while (m === a); goal = [a, m, a]; }
+    else { let b2, c2; do { b2 = pickS(); c2 = pickS(); } while (b2 === a && c2 === a); goal = [a, b2, c2]; if (goal[0] === goal[2]) goal[2] = sym.find((s) => s !== a); }
+    S.press(); S.jaraStart();
+    const els = [0, 1, 2].map((i) => $("#rw" + i)), timers = els.map((el) => setInterval(() => { el.textContent = pickS(); }, 60));
+    els.forEach((el) => el.classList.add("spin"));
+    const stopAt = async (i, ms) => { await sleep(ms); clearInterval(timers[i]); els[i].classList.remove("spin"); els[i].textContent = goal[i]; els[i].classList.add("land"); S.stop(goal[0] === goal[2] && i === 2 ? 4 : 2); };
+    await stopAt(0, 900);
+    await stopAt(2, 500);
+    if (goal[0] === goal[2]) {
+      // リーチ：真ん中がゆっくり回る
+      els[1].classList.add("reach"); clearInterval(timers[1]); timers[1] = setInterval(() => { els[1].textContent = pickS(); }, 160);
+      S.reach(5); strobe(["#ff2a2a", "#ffffff"], 4, 60); $("#rlt .rlt-t").textContent = "リーチ！！";
+      await sleep(1800); els[1].classList.remove("reach");
+    }
+    await stopAt(1, 300);
+    S.jaraStop();
+    if (win) { els.forEach((el) => el.classList.add("hit")); strobe(RAINBOW, 8); party(6); S.party(6); $("#rlt .rlt-t").textContent = "そろった！ 敗者復活！！"; }
+    else { S.bad(); $("#rlt .rlt-t").textContent = "そろわず…敗者復活ならず"; }
+    await sleep(1300);
+    $("#rlt").remove();
+  }
   async function cup(key) {
     const r = E.contest(L, key);
     const wonBefore = ["agp", "aks", "jaf"].filter((k) => L.best[k] === 4).length;
@@ -373,8 +409,8 @@
     $("#mbox").innerHTML = `<p>${esc(r.c.full)}</p><h2>${esc(r.c.name)} 開幕</h2><ul class="rounds" id="rds"></ul>`;
     $("#modal").classList.add("on"); S.roll(); S.kira(8, 0.6); await sleep(900);
     for (const rd of r.rounds) {
-      $("#rds").insertAdjacentHTML("beforeend", `<li><span>${esc(rd.n)}</span><span id="cur" class="drum" style="font-size:18px">…</span></li>`);
-      S.roll(); await sleep(900);
+      $("#rds").insertAdjacentHTML("beforeend", `<li${rd.revival ? ' class="rv"' : ""}><span>${esc(rd.n)}</span><span id="cur" class="drum" style="font-size:18px">…</span></li>`);
+      if (rd.revival) await roulette(rd.win); else { S.roll(); await sleep(900); }
       const c = $("#cur"); c.removeAttribute("id");
       const ok = rd.win || rd.txt === "出場";
       c.className = ok ? "w" : "l"; c.textContent = rd.txt + (ok ? "！" : "");
@@ -386,7 +422,7 @@
     if (pl >= 3) { rays("rb"); party(pl === 4 ? 6 : 5); S.party(pl === 4 ? 6 : 5); word(pl === 4 ? `${r.c.name} 優勝！！` : `${r.c.name} 入賞！`, pl === 4 ? 6 : 5); setTimeout(() => rays(""), 2500); }
     else if (pl === 2) { S.kira(16, 1); flash("#ffe066"); }
     await modal(`<p>${esc(r.c.full)}</p><h2>${esc(r.c.name)} ${esc(r.place)}${pl === 4 ? "！！" : pl >= 2 ? "！" : ""}</h2><ul class="rounds">${r.rounds.map((x) => `<li><span>${esc(x.n)}</span><span class="${x.win || x.txt === "出場" ? "w" : "l"}">${esc(x.txt)}</span></li>`).join("")}</ul><button class="btn" data-v="1" type="button">次へ</button>`);
-    log(E.label(L.turn - 1), `${r.c.name}（${r.c.full}）${r.place}`);
+    log(E.label(L.turn - 1), `${r.c.name}（${r.c.full}）${r.rounds.some((x) => x.revival && x.win) ? "敗者復活から" : ""}${r.place}`);
     paintGoal();
     // ゴール達成（3大会すべてで優勝）
     const wonNow = ["agp", "aks", "jaf"].filter((k) => L.best[k] === 4).length;
@@ -465,8 +501,15 @@
       <table class="cts"><tr><td>アカペラ歴</td><td>${r.career}</td></tr><tr><td>最後の立場</td><td>${esc(C.roles[L.role])}</td></tr>
       <tr><td>ゴール（3大会優勝）</td><td>${["agp", "aks", "jaf"].filter((k) => b[k] === 4).length} / 3</td></tr><tr><td>${esc(cn.agp.name)}（夏）</td><td>${pl(b.agp)}</td></tr><tr><td>${esc(cn.aks.name)}（冬）</td><td>${pl(b.aks)}</td></tr><tr><td>${esc(cn.jaf.name)}（春）</td><td>${pl(b.jaf)}</td></tr>
       <tr><td>金／虹／RUSH</td><td>${L.counts.gold}／${L.counts.rainbow}／${L.counts.rush}回</td></tr></table>`;
-    L.share = `アカペラ人生スロットで【${r.title}】\n${L.P.name}／総合${E.total(L)}／同期${C.cohort.toLocaleString()}人中${E.rank(L).toLocaleString()}位／${r.career}\n${C.shareTag}`;
-    $("#xshare").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(L.share);
+    // シェア用の文字（テンプレートに入れる値）
+    const won = ["agp", "aks", "jaf"].filter((k) => b[k] === 4).length, top = L.vals.indexOf(Math.max(...L.vals));
+    L.shareVars = {
+      称号: r.title, カード: TN[r.tier], 名前: L.name, パート: L.P.name, バンド: L.band, 総合: E.total(L), 人数: C.cohort.toLocaleString(),
+      順位: E.rank(L).toLocaleString(), 上位: Math.max(0.1, +((E.rank(L) / C.cohort) * 100).toFixed(1)), 素質: L.talent + 1, 成長型: C.growthTypes.names[L.gtype],
+      AGP: pl(b.agp), アカスパ: pl(b.aks), JAF: pl(b.jaf), ゴール: won, 残り: 3 - won, 歴: r.career,
+      最高能力: `${L.P.stats[top]}${E.gradeOf(L.vals[top])[1]}`, URL: location.href.split("#")[0], タグ: C.shareTag,
+    };
+    renderShare(0);
     show("res");
     if (r.tier !== "n") { const t = r.tier === "r" ? 4 : r.tier === "sr" ? 5 : 6; S.party(Math.max(5, t)); if (t >= 5) { party(t); strobe(t >= 6 ? RAINBOW : GOLD, 6); rays(t >= 6 ? "rb" : "on"); } } else S.small(2);
   }
@@ -498,7 +541,29 @@
   $("#go").addEventListener("click", start);
   $("#spin").addEventListener("click", spinTurn);
   $("#again").addEventListener("click", () => { L = null; show("start"); });
-  $("#copy").addEventListener("click", (e) => { const b = e.currentTarget; copyText(L.share).then((ok) => { b.textContent = ok ? "コピーしました" : "コピーできませんでした"; setTimeout(() => (b.textContent = "結果をコピー"), 1800); }); });
+  /* シェア：テンプレートを選ぶ → 文を確認・手直し → コピー／X／LINE */
+  function fillTemplate(text) { return text.replace(/\{([^{}]+)\}/g, (m, k) => (L.shareVars[k] != null ? String(L.shareVars[k]) : m)); }
+  function renderShare(sel) {
+    $("#tpls").hidden = C.shareTemplates.length < 2; // テンプレートが1つなら選ぶボタンは出さない
+    $("#tpls").innerHTML = C.shareTemplates.map((t, i) => `<button type="button" class="tpl" data-i="${i}" aria-pressed="${i === sel}">${esc(t.name)}</button>`).join("");
+    $("#shareText").value = fillTemplate(C.shareTemplates[sel].text);
+    updateShare();
+  }
+  function updateShare() {
+    const t = $("#shareText").value;
+    L.share = t;
+    $("#xshare").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(t);
+    $("#lineshare").href = "https://line.me/R/share?text=" + encodeURIComponent(t);
+    // X の文字数（日本語などは2、英数字は1で数える。URLは23）
+    let n = 0;
+    t.replace(/https?:\/\/\S+/g, () => { n += 23; return ""; }).split("").forEach((ch) => (n += ch.charCodeAt(0) < 0x1100 ? 1 : 2));
+    const c = $("#shareCount");
+    c.textContent = `Xの文字数：${n} / 280`;
+    c.classList.toggle("over", n > 280);
+  }
+  $("#tpls").addEventListener("click", (e) => { const b = e.target.closest(".tpl"); if (b) renderShare(+b.dataset.i); });
+  $("#shareText").addEventListener("input", updateShare);
+  $("#copy").addEventListener("click", (e) => { const b = e.currentTarget; copyText($("#shareText").value).then((ok) => { b.textContent = ok ? "コピーしました" : "コピーできませんでした"; setTimeout(() => (b.textContent = "コピー"), 1800); }); });
   $("#snd").addEventListener("click", (e) => { sound = !sound; if (!sound) S.jaraStop(); e.currentTarget.setAttribute("aria-pressed", sound); });
   $("#fast").addEventListener("click", (e) => { fast = !fast; e.currentTarget.setAttribute("aria-pressed", fast); });
   $("#goalText").textContent = C.goalText;

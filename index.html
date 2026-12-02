@@ -120,9 +120,17 @@
     <!-- ===== 結果画面 ===== -->
     <section id="s-res">
       <div class="result" id="frame"><div class="rc" id="rc"></div></div>
-      <div class="row2">
-        <button class="btn ghost" type="button" id="copy">結果をコピー</button>
-        <a class="btn" id="xshare" href="#" target="_blank" rel="noopener">Xでシェア</a>
+      <!-- シェア（テンプレートを選んで、文を確認・手直ししてから送る） -->
+      <div class="card share">
+        <h3>結果をシェア</h3>
+        <div class="tpls" id="tpls" role="group" aria-label="テンプレート"></div>
+        <textarea id="shareText" rows="7" aria-label="シェアする文"></textarea>
+        <div class="count" id="shareCount"></div>
+        <div class="row3">
+          <button class="btn ghost" type="button" id="copy">コピー</button>
+          <a class="btn" id="xshare" href="#" target="_blank" rel="noopener">Xで投稿</a>
+          <a class="btn line" id="lineshare" href="#" target="_blank" rel="noopener">LINEで送る</a>
+        </div>
       </div>
       <button class="btn" type="button" id="again">もう1回</button>
       <p class="note">保存したいときは画面をスクリーンショットしてね。</p>

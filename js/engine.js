@@ -129,7 +129,15 @@ var E = (function () {
     for (let r = 0; r < 2; r++) {
       const win = pass(r);
       rounds.push({ n: C.rounds[r], win, txt: win ? "通過" : "敗退" });
-      if (!win) break;
+      if (!win) {
+        // 2次予選で負けたとき、一定の確率で敗者復活戦（ルーレット）へ。そろえば本選出場
+        if (r === 1 && Math.random() < C.revival.p) {
+          const ok = Math.random() < C.revival.win;
+          rounds.push({ n: C.revival.name, win: ok, txt: ok ? "復活" : "敗退", revival: true });
+          if (ok) { pl = 2; L.counts.revival = (L.counts.revival || 0) + 1; }
+        }
+        break;
+      }
       pl = r + 1;
     }
     // 本選：出場 → 入賞 → 優勝

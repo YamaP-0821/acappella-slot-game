@@ -88,6 +88,20 @@
   /* 赤（シェア） */
   a.btn#xshare { background: linear-gradient(180deg, #ffe0e0 0%, #ff6a6a 22%, #e3262f 50%, #7a0010 52%, #ff3b3b 78%, #ffb0b0 100%);
     -webkit-text-stroke-color: #3a0008; text-shadow: 0 3px 0 #3a0008, 0 0 12px rgba(255, 80, 80, 0.9); filter: drop-shadow(0 4px 0 #2a0006) drop-shadow(0 0 12px rgba(255, 60, 60, 0.6)); }
+  /* シェア */
+  .share .tpls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .share .tpls[hidden] { display: none; }
+  .tpl { padding: 6px 14px; font: 900 14px var(--heavy); color: #fff; cursor: pointer; border: 2px solid transparent; border-radius: 3px; transform: skewX(-10deg);
+    background: linear-gradient(#0a1f5c, #0a1f5c) padding-box, var(--silverframe) border-box; -webkit-text-stroke: 3px #020a2e; paint-order: stroke fill; }
+  .tpl[aria-pressed="true"] { color: #3a1600; -webkit-text-stroke: 0; background: linear-gradient(180deg, #fff3b0, #f7c948 45%, #b07a00 55%, #ffd75e) padding-box, var(--goldframe) border-box; box-shadow: 0 0 12px rgba(255, 200, 60, 0.7); }
+  #shareText { width: 100%; margin-top: 10px; padding: 10px 12px; resize: vertical; font: 600 15px/1.6 var(--mincho); color: #fff; border: 2px solid transparent; border-radius: 4px;
+    background: linear-gradient(#040c33, #040c33) padding-box, var(--silverframe) border-box; box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.7); }
+  .share .count { font-size: 12px; font-weight: 700; color: var(--sub); text-align: right; margin-top: 2px; }
+  .share .count.over { color: #ff7a85; }
+  .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .row3 .btn { font-size: clamp(13px, 3.8vw, 17px); padding: 0 6px; }
+  a.btn.line { background: linear-gradient(180deg, #e0ffe8 0%, #5fe08a 22%, #06c755 50%, #046b2e 52%, #14d466 78%, #a8f5c2 100%);
+    -webkit-text-stroke-color: #022a12; text-shadow: 0 3px 0 #022a12, 0 0 12px rgba(40, 220, 110, 0.8); filter: drop-shadow(0 4px 0 #011a0b) drop-shadow(0 0 12px rgba(40, 220, 110, 0.5)); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .row2 .btn { font-size: 17px; }
   .note { font-size: 13px; color: var(--sub); margin: 10px 0 0; text-align: center; }
@@ -354,6 +368,19 @@
   .rounds .w, .rounds .l { font: 900 18px var(--heavy); -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
   .rounds .w { color: #7dffb0; text-shadow: 0 0 10px #2fd47a; }
   .rounds .l { color: #ff7a85; }
+  /* 敗者復活ルーレット */
+  .rounds li.rv { border-left-color: #ff3b3b; background: linear-gradient(90deg, rgba(227, 38, 47, 0.45), rgba(5, 11, 38, 0.5)); }
+  .roulette { margin-top: 12px; padding: 12px 10px; border: 3px solid transparent; border-radius: 6px;
+    background: linear-gradient(180deg, #3a0010, #12000a) padding-box, linear-gradient(135deg, #ffb0b0, #e3262f 40%, #5a000c 60%, #ff6a6a) border-box; box-shadow: 0 0 24px rgba(255, 50, 60, 0.6); }
+  .rlt-t { margin: 0 0 10px; font: 900 18px var(--heavy); color: #ffe27a; -webkit-text-stroke: 3px #2a0006; paint-order: stroke fill; }
+  .rws { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .rw { height: clamp(70px, 20vw, 96px); display: grid; place-items: center; border-radius: 6px; font: 900 clamp(40px, 12vw, 60px)/1 var(--heavy); color: #fff;
+    -webkit-text-stroke: 4px #000; paint-order: stroke fill; border: 3px solid transparent;
+    background: linear-gradient(180deg, #ffffff, #dfe7f7 45%, #9aa8c4 55%, #eef3ff) padding-box, var(--goldframe) border-box; color: #e3262f; }
+  .rw.spin { filter: blur(1.5px); }
+  .rw.reach { animation: reachblink 0.18s steps(2) infinite; box-shadow: 0 0 0 3px #ff3b3b, 0 0 22px #ff3b3b; }
+  .rw.land { animation: land 0.25s; }
+  .rw.hit { background: conic-gradient(#ff5a5f, #ffb02e, #ffe14d, #4fd18b, #3d9bff, #c06bff, #ff5a5f) padding-box, var(--goldframe) border-box; color: #fff; animation: hue 1s linear infinite; box-shadow: 0 0 20px #fff; }
   .drum { font: 900 36px var(--heavy); color: var(--gold); text-shadow: 0 0 12px #ffb000; }
   .choices { display: grid; gap: 10px; margin-top: 12px; text-align: left; }
   .choice { padding: 14px; color: var(--ink); font: inherit; cursor: pointer; border: 2px solid transparent; border-radius: 4px;
