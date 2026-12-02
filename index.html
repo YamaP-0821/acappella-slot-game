@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>アカペラ人生スロット</title>
+  <meta name="description" content="同期のアカペラー10,000人の1人になって、大学4年間＋社会人3年を回す育成スロット。目指せ3大会制覇。">
+  <meta property="og:title" content="アカペラ人生スロット">
+  <meta property="og:description" content="同期のアカペラー10,000人の1人になって、大学4年間＋社会人3年を回す育成スロット。目指せ3大会制覇。">
+  <meta property="og:type" content="website">
+  <!-- 明朝体（本文：しっぽり明朝B1／見出し・数字：Zen Old Mincho の極太） -->
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Old+Mincho:wght@900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/assets.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 背景：ライブステージ（光線・ペンライトの客席）と火花 -->
+  <svg id="stage" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#01040f"/><stop offset=".45" stop-color="#0b2170"/><stop offset=".8" stop-color="#0a1a52"/><stop offset="1" stop-color="#020617"/></linearGradient>
+      <radialGradient id="halo" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#4fa3ff" stop-opacity=".55"/><stop offset=".6" stop-color="#1e4fd6" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="bW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#9cc8ff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="bB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb0ff" stop-opacity=".6"/><stop offset="1" stop-color="#1e5bff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="bG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a" stop-opacity=".6"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a5bff" stop-opacity=".55"/><stop offset="1" stop-color="#020617" stop-opacity="0"/></linearGradient>
+      <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
+      <filter id="haze"><feGaussianBlur stdDeviation="18"/></filter>
+    </defs>
+    <rect width="400" height="800" fill="url(#sky)"/>
+    <ellipse cx="200" cy="420" rx="260" ry="240" fill="url(#halo)"/>
+    <ellipse cx="120" cy="560" rx="140" ry="40" fill="#3d7bff" opacity=".18" filter="url(#haze)"/>
+    <ellipse cx="300" cy="500" rx="150" ry="45" fill="#ffd34d" opacity=".12" filter="url(#haze)"/>
+    <polygon class="beam b0" points="34,40 46,40 -2,700 -142,700" fill="url(#bW)" style="transform-origin:40px 40px"/><polygon class="beam b1" points="104,40 116,40 132,700 -8,700" fill="url(#bB)" style="transform-origin:110px 40px"/><polygon class="beam b2" points="194,40 206,40 270,700 130,700" fill="url(#bG)" style="transform-origin:200px 40px"/><polygon class="beam b3" points="284,40 296,40 408,700 268,700" fill="url(#bB)" style="transform-origin:290px 40px"/><polygon class="beam b4" points="354,40 366,40 542,700 402,700" fill="url(#bW)" style="transform-origin:360px 40px"/>
+    <rect x="0" y="32" width="400" height="6" fill="#0a0f24"/><rect x="0" y="36" width="400" height="2" fill="#7d8aa3" opacity=".6"/>
+    <circle cx="40" cy="40" r="5" fill="#fff" filter="url(#glow)"/><circle cx="110" cy="40" r="5" fill="#fff" filter="url(#glow)"/><circle cx="200" cy="40" r="5" fill="#fff" filter="url(#glow)"/><circle cx="290" cy="40" r="5" fill="#fff" filter="url(#glow)"/><circle cx="360" cy="40" r="5" fill="#fff" filter="url(#glow)"/>
+    <polygon points="40,640 360,640 400,700 0,700" fill="url(#floor)"/>
+    <rect x="30" y="638" width="340" height="3" fill="#bfe0ff" opacity=".7"/>
+    <g transform="translate(8.7 687.4) rotate(-24)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#ff5a3c" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#ff5a3c" opacity=".25"/></g><g transform="translate(28.9 698.8) rotate(-5)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#ff5a3c" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#ff5a3c" opacity=".25"/></g><g transform="translate(84.5 685.9) rotate(-19)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#7dff9a" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#7dff9a" opacity=".25"/></g><g transform="translate(103.8 682.8) rotate(-0)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#ff4fa0" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#ff4fa0" opacity=".25"/></g><g transform="translate(122.1 690.0) rotate(12)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#ff4fa0" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#ff4fa0" opacity=".25"/></g><g transform="translate(147.9 691.1) rotate(-23)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#ffd84a" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#ffd84a" opacity=".25"/></g><g transform="translate(190.2 692.2) rotate(-9)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#7dff9a" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#7dff9a" opacity=".25"/></g><g transform="translate(316.0 687.2) rotate(3)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#ffffff" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#ffffff" opacity=".25"/></g><g transform="translate(325.9 697.8) rotate(27)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#ffffff" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#ffffff" opacity=".25"/></g><g transform="translate(358.8 685.6) rotate(-11)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#ff5a3c" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#ff5a3c" opacity=".25"/></g><g transform="translate(429.6 698.9) rotate(-26)"><rect x="-1.6" y="0" width="3.2" height="18" rx="1.6" fill="#ff4fa0" class="pen"/><rect x="-5" y="-2" width="10" height="22" rx="5" fill="#ff4fa0" opacity=".25"/></g><g transform="translate(11.2 716.8) rotate(27)"><rect x="-1.6" y="0" width="3.2" height="21" rx="1.6" fill="#ffd84a" class="pen"/><rect x="-5" y="-2" width="10" height="25" rx="5" fill="#ffd84a" opacity=".25"/></g><g transform="translate(76.4 704.9) rotate(-9)"><rect x="-1.6" y="0" width="3.2" height="21" rx="1.6" fill="#7dff9a" class="pen"/><rect x="-5" y="-2" width="10" height="25" rx="5" fill="#7dff9a" opacity=".25"/></g><g transform="translate(145.6 722.0) rotate(24)"><rect x="-1.6" y="0" width="3.2" height="21" rx="1.6" fill="#4fd1ff" class="pen"/><rect x="-5" y="-2" width="10" height="25" rx="5" fill="#4fd1ff" opacity=".25"/></g><g transform="translate(194.0 709.9) rotate(14)"><rect x="-1.6" y="0" width="3.2" height="21" rx="1.6" fill="#ffffff" class="pen"/><rect x="-5" y="-2" width="10" height="25" rx="5" fill="#ffffff" opacity=".25"/></g><g transform="translate(219.4 711.5) rotate(-18)"><rect x="-1.6" y="0" width="3.2" height="21" rx="1.6" fill="#4fd1ff" class="pen"/><rect x="-5" y="-2" width="10" height="25" rx="5" fill="#4fd1ff" opacity=".25"/></g><g transform="translate(268.8 706.5) rotate(7)"><rect x="-1.6" y="0" width="3.2" height="21" rx="1.6" fill="#ffffff" class="pen"/><rect x="-5" y="-2" width="10" height="25" rx="5" fill="#ffffff" opacity=".25"/></g><g transform="translate(284.6 713.2) rotate(-23)"><rect x="-1.6" y="0" width="3.2" height="21" rx="1.6" fill="#7dff9a" class="pen"/><rect x="-5" y="-2" width="10" height="25" rx="5" fill="#7dff9a" opacity=".25"/></g><g transform="translate(10.8 745.7) rotate(20)"><rect x="-1.6" y="0" width="3.2" height="23" rx="1.6" fill="#ff4fa0" class="pen"/><rect x="-5" y="-2" width="10" height="29" rx="5" fill="#ff4fa0" opacity=".25"/></g><g transform="translate(31.0 732.3) rotate(20)"><rect x="-1.6" y="0" width="3.2" height="23" rx="1.6" fill="#ffffff" class="pen"/><rect x="-5" y="-2" width="10" height="29" rx="5" fill="#ffffff" opacity=".25"/></g><g transform="translate(98.1 739.9) rotate(-29)"><rect x="-1.6" y="0" width="3.2" height="23" rx="1.6" fill="#ff5a3c" class="pen"/><rect x="-5" y="-2" width="10" height="29" rx="5" fill="#ff5a3c" opacity=".25"/></g><g transform="translate(230.8 748.9) rotate(28)"><rect x="-1.6" y="0" width="3.2" height="23" rx="1.6" fill="#ff5a3c" class="pen"/><rect x="-5" y="-2" width="10" height="29" rx="5" fill="#ff5a3c" opacity=".25"/></g><g transform="translate(307.9 743.3) rotate(-23)"><rect x="-1.6" y="0" width="3.2" height="23" rx="1.6" fill="#ffffff" class="pen"/><rect x="-5" y="-2" width="10" height="29" rx="5" fill="#ffffff" opacity=".25"/></g><g transform="translate(382.1 731.0) rotate(-6)"><rect x="-1.6" y="0" width="3.2" height="23" rx="1.6" fill="#ffd84a" class="pen"/><rect x="-5" y="-2" width="10" height="29" rx="5" fill="#ffd84a" opacity=".25"/></g>
+    <path d="M-10 800 L-6.0 738.3 Q-5.0 731.1 0.2 730.0 A7.7 8.8 0 1 1 14.6 730.0 Q19.7 731.1 20.8 738.3 L10.9 734.8 Q11.8 727.9 16.8 726.9 A7.4 8.4 0 1 1 30.6 726.9 Q35.5 727.9 36.5 734.8 L30.4 741.2 Q31.4 734.3 36.3 733.3 A7.4 8.4 0 1 1 50.2 733.3 Q55.1 734.3 56.1 741.2 L52.3 731.5 Q53.4 724.1 58.6 723.0 A7.9 9.0 0 1 1 73.5 723.0 Q78.8 724.1 79.8 731.5 L70.0 731.7 Q71.0 724.6 76.1 723.5 A7.6 8.6 0 1 1 90.3 723.5 Q95.4 724.6 96.4 731.7 L89.6 731.5 Q90.7 724.2 95.9 723.1 A7.9 8.9 0 1 1 110.6 723.1 Q115.8 724.2 116.9 731.5 L112.0 735.7 Q113.1 728.1 118.6 727.0 A8.1 9.2 0 1 1 133.8 727.0 Q139.2 728.1 140.3 735.7 L134.7 740.5 Q135.9 732.7 141.4 731.6 A8.3 9.4 0 1 1 156.9 731.6 Q162.5 732.7 163.6 740.5 L155.0 729.8 Q156.0 723.1 160.8 722.2 A7.2 8.2 0 1 1 174.2 722.2 Q179.0 723.1 180.0 729.8 L174.5 743.8 Q175.7 735.4 181.8 734.2 A9.0 10.2 0 1 1 198.7 734.2 Q204.7 735.4 205.9 743.8 L193.6 732.1 Q194.5 725.6 199.1 724.7 A7.0 7.9 0 1 1 212.1 724.7 Q216.7 725.6 217.7 732.1 L212.8 732.5 Q213.7 726.0 218.3 725.1 A6.9 7.9 0 1 1 231.3 725.1 Q235.9 726.0 236.9 732.5 L231.0 741.4 Q232.2 733.2 238.0 732.0 A8.8 10.0 0 1 1 254.5 732.0 Q260.3 733.2 261.5 741.4 L255.0 734.9 Q256.1 727.6 261.2 726.6 A7.8 8.8 0 1 1 275.8 726.6 Q281.0 727.6 282.0 734.9 L273.1 735.0 Q274.2 727.3 279.7 726.2 A8.2 9.3 0 1 1 295.1 726.2 Q300.6 727.3 301.7 735.0 L296.1 736.9 Q297.1 729.5 302.4 728.4 A7.9 9.0 0 1 1 317.2 728.4 Q322.5 729.5 323.6 736.9 L315.2 738.9 Q316.5 730.2 322.7 728.9 A9.3 10.6 0 1 1 340.2 728.9 Q346.4 730.2 347.6 738.9 L335.8 735.7 Q336.8 728.8 341.8 727.8 A7.4 8.4 0 1 1 355.7 727.8 Q360.6 728.8 361.6 735.7 L351.8 735.1 Q352.8 728.1 357.8 727.1 A7.5 8.5 0 1 1 371.9 727.1 Q376.9 728.1 377.9 735.1 L372.6 743.4 Q373.9 734.4 380.3 733.1 A9.6 10.9 0 1 1 398.2 733.1 Q404.6 734.4 405.9 743.4 L398.7 742.1 Q399.9 733.4 406.2 732.2 A9.4 10.6 0 1 1 423.7 732.2 Q429.9 733.4 431.2 742.1 L420.5 736.7 Q421.5 729.3 426.8 728.3 A7.9 9.0 0 1 1 441.7 728.3 Q446.9 729.3 448.0 736.7 L420 800 Z" fill="#050a1f"/><path d="M-10 800 L-6.1 758.1 Q-4.9 749.7 1.0 748.5 A8.9 10.1 0 1 1 17.7 748.5 Q23.7 749.7 24.9 758.1 L15.0 764.7 Q16.2 756.8 21.8 755.7 A8.5 9.6 0 1 1 37.6 755.7 Q43.3 756.8 44.4 764.7 L36.5 761.4 Q37.8 752.2 44.4 750.9 A9.8 11.2 0 1 1 62.7 750.9 Q69.3 752.2 70.6 761.4 L60.9 766.5 Q62.4 756.1 69.8 754.6 A11.1 12.6 0 1 1 90.6 754.6 Q98.0 756.1 99.5 766.5 L83.7 768.2 Q84.8 760.4 90.3 759.3 A8.3 9.4 0 1 1 105.9 759.3 Q111.4 760.4 112.5 768.2 L104.7 757.0 Q105.8 749.2 111.3 748.1 A8.3 9.4 0 1 1 126.7 748.1 Q132.2 749.2 133.3 757.0 L128.6 771.1 Q130.1 760.7 137.5 759.2 A11.1 12.6 0 1 1 158.3 759.2 Q165.8 760.7 167.2 771.1 L154.8 767.2 Q156.1 758.2 162.5 756.9 A9.6 10.9 0 1 1 180.5 756.9 Q186.9 758.2 188.2 767.2 L180.2 763.7 Q181.6 753.9 188.6 752.5 A10.5 11.9 0 1 1 208.2 752.5 Q215.2 753.9 216.6 763.7 L202.2 758.5 Q203.4 750.1 209.4 748.9 A9.0 10.2 0 1 1 226.1 748.9 Q232.1 750.1 233.3 758.5 L226.3 765.7 Q227.7 755.9 234.8 754.4 A10.6 12.0 0 1 1 254.5 754.4 Q261.5 755.9 262.9 765.7 L248.4 761.8 Q249.5 754.3 254.9 753.2 A8.0 9.1 0 1 1 269.9 753.2 Q275.2 754.3 276.3 761.8 L270.1 768.7 Q271.3 759.9 277.6 758.6 A9.4 10.7 0 1 1 295.2 758.6 Q301.4 759.9 302.7 768.7 L295.1 762.2 Q296.2 754.3 301.9 753.2 A8.5 9.6 0 1 1 317.6 753.2 Q323.3 754.3 324.4 762.2 L318.6 764.9 Q319.7 757.3 325.1 756.3 A8.1 9.1 0 1 1 340.1 756.3 Q345.5 757.3 346.6 764.9 L337.3 762.9 Q338.6 753.3 345.5 751.9 A10.3 11.7 0 1 1 364.8 751.9 Q371.7 753.3 373.1 762.9 L361.8 761.3 Q362.9 754.0 368.1 753.0 A7.9 8.9 0 1 1 382.8 753.0 Q388.0 754.0 389.1 761.3 L383.0 765.8 Q384.3 756.5 390.9 755.2 A9.9 11.2 0 1 1 409.3 755.2 Q415.9 756.5 417.2 765.8 L406.7 757.0 Q407.8 749.2 413.3 748.1 A8.3 9.4 0 1 1 428.8 748.1 Q434.4 749.2 435.5 757.0 L420 800 Z" fill="#03071a"/><path d="M-10 800 L-4.7 799.8 Q-3.2 788.9 4.5 787.4 A11.6 13.2 0 1 1 26.2 787.4 Q34.0 788.9 35.5 799.8 L20.8 794.2 Q22.1 784.9 28.7 783.6 A9.9 11.2 0 1 1 47.2 783.6 Q53.8 784.9 55.2 794.2 L46.9 802.0 Q48.5 790.5 56.7 788.9 A12.3 13.9 0 1 1 79.6 788.9 Q87.8 790.5 89.4 802.0 L78.2 793.2 Q79.8 782.0 87.8 780.4 A12.0 13.6 0 1 1 110.2 780.4 Q118.2 782.0 119.8 793.2 L107.3 786.8 Q108.5 778.6 114.4 777.4 A8.8 10.0 0 1 1 130.8 777.4 Q136.6 778.6 137.8 786.8 L130.5 794.7 Q132.1 783.8 139.8 782.3 A11.6 13.2 0 1 1 161.5 782.3 Q169.2 783.8 170.8 794.7 L159.7 790.6 Q161.2 780.4 168.5 778.9 A10.9 12.4 0 1 1 188.9 778.9 Q196.2 780.4 197.7 790.6 L184.3 796.1 Q185.6 787.0 192.1 785.7 A9.7 11.0 0 1 1 210.2 785.7 Q216.7 787.0 218.0 796.1 L210.1 800.3 Q211.6 790.1 218.9 788.6 A11.0 12.4 0 1 1 239.3 788.6 Q246.7 790.1 248.1 800.3 L236.1 796.7 Q237.4 787.5 244.0 786.2 A9.9 11.2 0 1 1 262.4 786.2 Q268.9 787.5 270.3 796.7 L260.2 797.3 Q261.5 788.2 268.0 786.9 A9.7 11.0 0 1 1 286.2 786.9 Q292.7 788.2 294.0 797.3 L287.4 794.8 Q289.1 783.3 297.3 781.6 A12.4 14.0 0 1 1 320.4 781.6 Q328.7 783.3 330.3 794.8 L313.2 794.8 Q314.5 785.7 320.9 784.4 A9.7 11.0 0 1 1 339.1 784.4 Q345.6 785.7 346.9 794.8 L335.9 800.8 Q337.5 789.3 345.7 787.7 A12.3 13.9 0 1 1 368.6 787.7 Q376.8 789.3 378.4 800.8 L366.2 797.5 Q367.4 788.8 373.6 787.6 A9.3 10.6 0 1 1 391.0 787.6 Q397.3 788.8 398.5 797.5 L388.1 796.8 Q389.7 785.6 397.7 784.0 A12.0 13.6 0 1 1 420.2 784.0 Q428.2 785.6 429.8 796.8 L414.2 791.4 Q415.5 781.9 422.2 780.6 A10.1 11.4 0 1 1 441.1 780.6 Q447.8 781.9 449.2 791.4 L420 800 Z" fill="#020514"/>
+  </svg>
+  <div id="sparks" aria-hidden="true"></div>
+  <!-- 演出用の重ね画面（さわらなくてOK） -->
+  <div id="rays"></div>
+  <div id="ovFlash" class="ov"></div>
+  <div id="ovEdge" class="ov"></div>
+  <canvas id="fx"></canvas>
+  <div id="ovWord" class="ov"><span id="ovWordT"></span></div>
+  <div id="ovCut" class="ov"><div id="ovCutT"></div></div>
+
+  <div class="wrap">
+
+    <!-- ===== タイトル画面（文章はここで書きかえられます） ===== -->
+    <section id="s-start" class="on">
+      <div class="title">
+        <h1 class="logo" aria-label="アカペラ人生スロット">
+          <span class="fx fx1"></span><span class="fx fx2"></span><span class="fx fx3"></span>
+          <svg class="crown" viewBox="0 0 100 64" aria-hidden="true">
+            <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#f7c948"/><stop offset=".55" stop-color="#a86400"/><stop offset="1" stop-color="#ffd34d"/></linearGradient></defs>
+            <path d="M8 54 L4 16 L28 34 L50 6 L72 34 L96 16 L92 54 Z" fill="url(#cg)" stroke="#3a1600" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="8" y="50" width="84" height="10" rx="2" fill="url(#cg)" stroke="#3a1600" stroke-width="3"/>
+            <circle cx="50" cy="38" r="6" fill="#e3262f" stroke="#3a1600" stroke-width="2"/><circle cx="28" cy="42" r="4" fill="#1e6bff" stroke="#3a1600" stroke-width="2"/><circle cx="72" cy="42" r="4" fill="#1e6bff" stroke="#3a1600" stroke-width="2"/>
+            <circle cx="4" cy="14" r="4" fill="#fffbe0"/><circle cx="50" cy="5" r="4.5" fill="#fffbe0"/><circle cx="96" cy="14" r="4" fill="#fffbe0"/>
+          </svg>
+          <span class="mt l1" data-t="アカペラ人生">アカペラ人生</span>
+          <span class="mt silver l2" data-t="スロット">スロット</span>
+        </h1>
+        <p>同期のアカペラー <b><span class="cohort">10,000</span>人</b> の1人になる。大学4年間＋社会人3年</p>
+        <p class="goalbanner" id="goalText"></p>
+      </div>
+      <div class="card">
+        <label class="lbl" for="nm" style="margin-top:0">名前</label>
+        <input type="text" id="nm" maxlength="10" placeholder="空欄ならランダム" autocomplete="off">
+        <span class="lbl">どのパートで生きる？</span>
+        <div class="parts" id="parts"></div>
+        <button class="btn" id="go" type="button">新歓に行く</button>
+      </div>
+    </section>
+
+    <!-- ===== プレイ画面 ===== -->
+    <section id="s-play">
+      <div class="cab" id="cab">
+        <div class="bulbs" id="bulbs"></div>
+        <div class="lcd">
+          <div class="hd">
+            <div>
+              <div class="yr" id="yr"></div>
+              <div class="env" id="env"></div>
+            </div>
+            <span class="role" id="role">見習い</span>
+            <button class="tg" id="fast" type="button" aria-pressed="false" title="演出を速くする">速</button>
+            <button class="tg" id="snd" type="button" aria-pressed="true" title="音">♪</button>
+          </div>
+          <div class="rail" id="rail"></div>
+          <div class="goal" id="goal" aria-label="ゴール：3大会の優勝"></div>
+          <div class="ttl" id="ttl"></div>
+          <div class="reels" id="reels"></div>
+          <div class="bottom">
+            <div class="tot"><small>総合</small><b id="tot">0</b></div>
+            <button class="spinb" id="spin" type="button">回す</button>
+            <div class="rk"><small>同期 <span class="cohort">10,000</span>人中</small><b id="rank">-</b></div>
+          </div>
+          <div class="marq" id="marq" aria-live="polite"></div>
+          <!-- 液晶の演出（予告・カットイン・大当たりの文字） -->
+          <div class="lcdfx" id="lcdfx" aria-hidden="true"><div class="lcdbg"></div><span id="lcdT" class="mt"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>能力</h3>
+        <div class="abil">
+          <svg id="radar" viewBox="0 0 260 230" role="img" aria-label="能力チャート"></svg>
+          <div class="rows" id="rows"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>アカペラ人生</h3>
+        <ul class="log" id="log"></ul>
+      </div>
+    </section>
+
+    <!-- ===== 結果画面 ===== -->
+    <section id="s-res">
+      <div class="result" id="frame"><div class="rc" id="rc"></div></div>
+      <div class="row2">
+        <button class="btn ghost" type="button" id="copy">結果をコピー</button>
+        <a class="btn" id="xshare" href="#" target="_blank" rel="noopener">Xでシェア</a>
+      </div>
+      <button class="btn" type="button" id="again">もう1回</button>
+      <p class="note">保存したいときは画面をスクリーンショットしてね。</p>
+    </section>
+  </div>
+
+  <!-- 大会・分かれ道などのポップアップ -->
+  <div id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
+
+  <script src="js/settings.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/decor.js"></script>
+</body>
+</html>
