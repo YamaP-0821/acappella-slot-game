@@ -161,7 +161,11 @@
   function shake(big) { const cab = $("#cab"); cab.classList.remove("shake", "shake-xl"); void cab.offsetWidth; cab.classList.add(big ? "shake-xl" : "shake"); }
   // 背景の回転する光線（"" ふつう／"on" 回転中／"hot" リーチ／"rb" 虹）
   function rays(m) { $("#rays").className = m || ""; }
-  function clearFx() { ["ovWord", "ovFlash", "ovEdge", "ovCut"].forEach((id) => document.getElementById(id).classList.remove("go")); rays(""); }
+  function clearFx() {
+    ["ovWord", "ovFlash", "ovEdge", "ovCut", "lcdfx"].forEach((id) => { const el = document.getElementById(id); if (el) el.classList.remove("go"); });
+    const lcd = document.querySelector("#cab .lcd"); if (lcd) lcd.classList.remove("yk", "blackout");
+    rays("");
+  }
   /* 紙吹雪・星・コイン */
   const cv = $("#fx"), cx = cv.getContext("2d");
   let ps = [], raf = 0;
@@ -524,6 +528,7 @@
     };
     renderShare(0);
     const zk = zukanRecord(L, r);
+    if (zk.unlocked) setTimeout(async () => { strobe(RAINBOW, 12); party(6); S.party(6); await modal(`<p>おめでとう！</p><h2>図鑑コンプリート！！</h2><p>すべての称号とできごとを集めました。${esc(C.hard.name)}で「${esc(C.hard.titlePrefix)}」の称号も集めてみよう。</p><button class="btn" data-v="1" type="button">閉じる</button>`); }, 1500);
     $("#zkNew").innerHTML = zk.added.length
       ? `<b>図鑑に ${zk.added.length} 件追加！</b>（${zk.got} / ${zk.all}）<span>${zk.added.map((x) => esc(x)).join("・")}</span>`
       : `図鑑 ${zk.got} / ${zk.all}（新しい発見はなし）`;
@@ -532,6 +537,13 @@
   }
 
   function show(n) { clearFx(); document.querySelectorAll("section").forEach((s) => s.classList.toggle("on", s.id === "s-" + n)); window.scrollTo({ top: 0 }); }
+  let hardOn = false;
+  function renderModes() {
+    const ok = true; // ハードモードはいつでも選べる
+    $("#modes").innerHTML = `<button class="mode" type="button" data-m="0" aria-pressed="${!hardOn}"><b>ノーマル</b></button>` +
+      (ok ? `<button class="mode hard" type="button" data-m="1" aria-pressed="${hardOn}"><b>${esc(C.hard.name)}</b></button>`
+          : `<button class="mode locked" type="button" disabled><b>🔒 ${esc(C.hard.name)}</b><span>図鑑をすべて集めると解放</span></button>`);
+  }
   let region = 1; // 最初は東北を選んだ状態
   function renderRegions() {
     $("#regions").innerHTML = C.regions.map((g, i) => `<button class="region" type="button" data-i="${i}" aria-pressed="${i === region}"><b>${esc(g.name)}</b><span>${g.n.toLocaleString()}人</span></button>`).join("");
@@ -544,6 +556,9 @@
     // 名前が空欄なら、ランダムに作る
     const name = ($("#nm").value.trim() || randomName()).slice(0, 10);
     L = E.newLife(part, name, region, $("#bandName").value.trim().slice(0, 16));
+    L.hard = hardOn;
+    document.body.classList.toggle("hard", L.hard);
+    $("#hardBadge").hidden = !L.hard;
     $("#log").innerHTML = "";
     buildReels(); paintHud(); marq(C.startText);
     log("入部前", `${C.regions[region].name}の${C.parts[part].name}として生きると決めた。素質と成長型はまだ誰も知らない`);
@@ -560,10 +575,11 @@
   document.addEventListener("pointerdown", (e) => { const b = e.target.closest("button, a.btn"); if (b && b.id !== "spin" && !b.disabled) S.btn(); });
   $("#parts").addEventListener("click", (e) => { const b = e.target.closest(".part"); if (!b) return; part = +b.dataset.i; renderParts(); });
   document.querySelectorAll(".zukan-open").forEach((b) => b.addEventListener("click", openZukan));
+  $("#modes").addEventListener("click", (e) => { const b = e.target.closest(".mode:not([disabled])"); if (!b) return; hardOn = b.dataset.m === "1"; renderModes(); });
   $("#regions").addEventListener("click", (e) => { const b = e.target.closest(".region"); if (!b) return; region = +b.dataset.i; renderRegions(); });
   $("#go").addEventListener("click", start);
   $("#spin").addEventListener("click", spinTurn);
-  $("#again").addEventListener("click", () => { L = null; show("start"); });
+  $("#again").addEventListener("click", () => { L = null; document.body.classList.remove("hard"); renderModes(); show("start"); });
   /* =================== 図鑑（このブラウザに記録が残る） =================== */
   const ZK_KEY = "acaslot-zukan";
   function zkLoad() { try { return JSON.parse(localStorage.getItem(ZK_KEY)) || {}; } catch (e) { return {}; } }
@@ -610,6 +626,21 @@
       ] },
     ];
   }
+  // ハードモード専用の図鑑（コンプリートの判定には入らない）
+  function zkHardCatalog() {
+    const P = C.hard.titlePrefix;
+    return { cat: C.hard.name, items: [
+      { id: "h_play", name: "ハードに挑んだ", hint: "ハードモードで遊ぶ" },
+      { id: "h_grad", name: "ハードで卒業", hint: "ハードで4年間を走りきる" },
+      { id: "h_honsen", name: "ハードで本選", hint: "ハードで本選に出場" },
+      { id: "h_champ", name: "ハードで優勝", hint: "ハードで大会に優勝" },
+      { id: "h_triple", name: P + C.titles.triple, hint: "ハードで三冠" },
+    ] };
+  }
+  function zkComplete() {
+    const seen = zkLoad().seen || {};
+    return zkCatalog().every((g) => g.items.every((it) => seen[it.id]));
+  }
   // 1回の人生で見つけたものを記録して、新しく増えたものを返す
   function zukanRecord(L, r) {
     const z = zkLoad(), seen = z.seen || {}, c = L.counts, add = [];
@@ -627,8 +658,18 @@
     if (L.shakai) got.push("e_shakai");
     if (L.pro) got.push("e_pro");
     if (won === 3) got.push("e_triple");
+    if (L.hard) {
+      got.push("h_play");
+      if (!L.quit) got.push("h_grad");
+      const hb = Math.max(L.best.agp, L.best.aks, L.best.jaf);
+      if (hb >= 2) got.push("h_honsen");
+      if (hb >= 4) got.push("h_champ");
+      if (won === 3) got.push("h_triple");
+    }
+    const wasComplete = zkComplete();
     const names = {};
     zkCatalog().forEach((g) => g.items.forEach((it) => (names[it.id] = it.name)));
+    zkHardCatalog().items.forEach((it) => (names[it.id] = it.name));
     got.forEach((id) => { if (names[id] && !seen[id]) { seen[id] = Date.now(); add.push(names[id]); } });
     z.seen = seen;
     z.plays = (z.plays || 0) + 1;
@@ -636,11 +677,13 @@
     z.bestRank = Math.min(z.bestRank || Infinity, E.rank(L));
     z.triples = (z.triples || 0) + (won === 3 ? 1 : 0);
     zkSave(z);
-    const all = Object.keys(names).length, have = Object.keys(seen).filter((k) => names[k]).length;
-    return { added: add, got: have, all };
+    const normal = zkCatalog().flatMap((g) => g.items.map((it) => it.id));
+    const all = normal.length, have = normal.filter((k) => seen[k]).length;
+    return { added: add, got: have, all, unlocked: !wasComplete && zkComplete() };
   }
   function openZukan() {
     const z = zkLoad(), seen = z.seen || {}, cats = zkCatalog();
+    const done = zkComplete();
     let all = 0, have = 0;
     const body = cats.map((g) => {
       const n = g.items.filter((it) => seen[it.id]).length;
@@ -650,10 +693,14 @@
         : `<div class="zk"><b>${it.open ? esc(it.name) : "？？？"}</b><small>${esc(it.hint)}</small></div>`).join("")}</div></div>`;
     }).join("");
     const pct = all ? Math.round((have / all) * 100) : 0;
+    const hc = zkHardCatalog(), hn = hc.items.filter((it) => seen[it.id]).length;
+    const hardBlock = true
+      ? `<div class="zk-cat hard"><h4>${esc(hc.cat)} <small>${hn} / ${hc.items.length}</small></h4><div class="zk-grid">${hc.items.map((it) => seen[it.id] ? `<div class="zk got"><b>${esc(it.name)}</b></div>` : `<div class="zk"><b>？？？</b><small>${esc(it.hint)}</small></div>`).join("")}</div></div>`
+      : `<p class="zk-lock">すべて集めると、何かが起きる…</p>`;
     modal(`<p>アカペラ人生スロット</p><h2>図鑑</h2>
       <div class="zk-bar"><i style="width:${pct}%"></i><span>${have} / ${all}（${pct}%）</span></div>
       <div class="zk-rec"><span>遊んだ回数 <b>${z.plays || 0}</b></span><span>最高総合 <b>${z.bestTotal || "-"}</b></span><span>最高全国順位 <b>${z.bestRank && isFinite(z.bestRank) ? z.bestRank.toLocaleString() + "位" : "-"}</b></span><span>三冠 <b>${z.triples || 0}回</b></span></div>
-      ${body}<button class="btn" data-v="1" type="button">閉じる</button>`);
+      ${body}${hardBlock}<button class="btn" data-v="1" type="button">閉じる</button>`);
   }
 
   /* シェア：テンプレートを選ぶ → 文を確認・手直し → コピー／X／LINE */
@@ -687,4 +734,5 @@
   bulbs();
   renderParts();
   renderRegions();
+  renderModes();
 })();

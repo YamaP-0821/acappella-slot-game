@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>アカペラ人生スロット</title>
-  <meta name="description" content="同期のアカペラー10,000人の1人になって、大学4年間＋社会人3年を回す育成スロット。目指せ3大会制覇。">
+  <meta name="description" content="全国のアカペラー20,000人の1人になって、大学4年間＋社会人3年を回す育成スロット。目指せ3大会制覇。">
   <meta property="og:title" content="アカペラ人生スロット">
-  <meta property="og:description" content="同期のアカペラー10,000人の1人になって、大学4年間＋社会人3年を回す育成スロット。目指せ3大会制覇。">
+  <meta property="og:description" content="全国のアカペラー20,000人の1人になって、大学4年間＋社会人3年を回す育成スロット。目指せ3大会制覇。">
   <meta property="og:type" content="website">
   <!-- 明朝体（本文：しっぽり明朝B1／見出し・数字：Zen Old Mincho の極太） -->
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Old+Mincho:wght@900&display=swap" rel="stylesheet">
@@ -64,7 +64,7 @@
           <span class="mt l1" data-t="アカペラ人生">アカペラ人生</span>
           <span class="mt silver l2" data-t="スロット">スロット</span>
         </h1>
-        <p>同期のアカペラー <b><span class="cohort">20,000</span>人</b> の1人になる。大学4年間＋社会人3年</p>
+        <p>アカペラー <b><span class="cohort">20,000</span>人</b> の1人になる。大学4年間＋社会人3年</p>
         <p class="goalbanner" id="goalText"></p>
       </div>
       <div class="card">
@@ -74,6 +74,8 @@
         <div class="regions" id="regions" role="group" aria-label="地方"></div>
         <label class="lbl" for="bandName">最初に組むバンドの名前</label>
         <input type="text" id="bandName" maxlength="16" placeholder="空欄ならランダム" autocomplete="off">
+        <span class="lbl">モード</span>
+        <div class="modes" id="modes" role="group" aria-label="モード"></div>
         <span class="lbl">どのパートで生きる？</span>
         <div class="parts" id="parts"></div>
         <button class="btn" id="go" type="button">新歓に行く</button>
@@ -91,6 +93,7 @@
               <div class="yr" id="yr"></div>
               <div class="env" id="env"></div>
             </div>
+            <span class="hardbadge" id="hardBadge" hidden>HARD</span>
             <span class="role" id="role">見習い</span>
             <button class="tg" id="fast" type="button" aria-pressed="false" title="演出を速くする">速</button>
             <button class="tg" id="snd" type="button" aria-pressed="true" title="音">♪</button>

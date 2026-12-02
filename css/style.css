@@ -121,6 +121,23 @@
   .zk small { display: block; font-size: 11px; color: #7d8aa3; line-height: 1.3; }
   .zk.got { background: linear-gradient(160deg, #4a3200, #1a0e00); box-shadow: inset 0 0 0 1px #f7c948, 0 0 8px rgba(255, 200, 60, 0.4); }
   .zk.got b { color: #ffe27a; }
+  /* モード・ハードモード */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode { padding: 8px; text-align: center; color: var(--ink); font: inherit; cursor: pointer; border: 2px solid transparent; border-radius: 4px;
+    background: linear-gradient(160deg, #10307e, #071848) padding-box, var(--silverframe) border-box; box-shadow: 0 3px 0 #000; }
+  .mode b { display: block; font: 900 16px var(--heavy); -webkit-text-stroke: 3px #020a2e; paint-order: stroke fill; }
+  .mode span { display: block; font-size: 11px; color: var(--sub); }
+  .mode[aria-pressed="true"] { background: linear-gradient(160deg, #3a2a00, #1a0e00) padding-box, var(--goldframe) border-box; box-shadow: 0 3px 0 #000, 0 0 14px rgba(255, 200, 60, 0.7); }
+  .mode.hard[aria-pressed="true"] { background: linear-gradient(160deg, #4a0010, #12000a) padding-box, linear-gradient(135deg, #ffb0b0, #e3262f 40%, #2a0006 60%, #ff6a6a) border-box; box-shadow: 0 3px 0 #000, 0 0 16px rgba(255, 40, 60, 0.85); }
+  .mode.hard[aria-pressed="true"] b { color: #ff8a8a; }
+  .mode.locked { opacity: 0.6; cursor: default; }
+  .hardbadge { flex: none; padding: 2px 8px; font: 900 12px/1.4 var(--heavy); color: #fff; letter-spacing: 0.1em; transform: skewX(-10deg); background: linear-gradient(180deg, #ff6a6a, #8a0010); box-shadow: 0 0 10px rgba(255, 40, 60, 0.9); }
+  .hardbadge[hidden] { display: none; }
+  body.hard .cab { background: linear-gradient(160deg, #ffb0b0, #e3262f 35%, #2a0006 65%, #ff6a6a); box-shadow: 0 0 0 2px #000, 0 0 34px rgba(255, 30, 50, 0.7), 0 14px 34px rgba(0, 0, 0, 0.7); }
+  body.hard .lcd { background: radial-gradient(120% 70% at 50% 0%, rgba(255, 50, 60, 0.35), transparent 60%), linear-gradient(180deg, #3a0614, #0e0208 70%); }
+  body.hard #rays { filter: hue-rotate(150deg) saturate(1.4); }
+  .zk-cat.hard h4 { color: #ff8a8a; }
+  .zk-lock { margin: 14px 0 0; font: 900 14px var(--heavy); color: #ff8a8a; text-shadow: 0 0 10px rgba(255, 40, 60, 0.8); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .row2 .btn { font-size: 17px; }
   .note { font-size: 13px; color: var(--sub); margin: 10px 0 0; text-align: center; }

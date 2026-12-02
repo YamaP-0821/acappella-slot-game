@@ -43,7 +43,7 @@ var E = (function () {
   /* ---- 1季節ぶんの抽選 ---- */
   function growMul(L) {
     const t = L.turn;
-    return C.talent.mul[L.talent] * C.stageMul[t] * (L.mode === "gachi" ? C.gachi.growMul : 1) * (L.rush ? C.rush.mul : 1);
+    return C.talent.mul[L.talent] * C.stageMul[t] * (L.mode === "gachi" ? C.gachi.growMul : 1) * (L.rush ? C.rush.mul : 1) * (L.hard ? C.hard.growMul : 1);
   }
   function rollTurn(L) {
     let rush = null;
@@ -125,6 +125,7 @@ var E = (function () {
     const p = percentile(L);
     let prob = B.base + B.perRank * p * p + (best >= 5 ? B.hitBonus : 0) + (best >= 6 ? B.hitBonus : 0);
     if (L.turn > 16) prob *= B.shakaiMul;
+    if (L.hard) prob *= C.hard.bandMul;
     if (Math.random() >= prob) return null;
     let name;
     do { name = bandName(); } while (L.bands.includes(name));
@@ -137,7 +138,7 @@ var E = (function () {
     const c = C.contests[key], y = L.turn > 16 ? 3 : Math.floor((L.turn - 1) / 4);
     if (L.mode === "naka" && Math.random() < C.naka.skipP) return { skip: true, c };
     // チームの強さ：同期の中での位置＋バンドの数＋インカレ−学年の若さ＋運
-    const th = invPhi(percentile(L)) + C.bands.contestBonus[Math.min(L.bands.length, 5) - 1] + (L.mode === "gachi" ? C.gachi.teamBonus : 0) - (3 - y) * 0.35 + gauss() * 0.45;
+    const th = invPhi(percentile(L)) + C.bands.contestBonus[Math.min(L.bands.length, 5) - 1] + (L.mode === "gachi" ? C.gachi.teamBonus : 0) - (3 - y) * 0.35 + gauss() * 0.45 - (L.hard ? C.hard.contestPlus : 0);
     const rounds = [], pass = (k) => Math.random() < sigmoid(1.7 * (th - c.opp[k]));
     let pl = 0;
     // 動画1次予選 → 地域2次予選（負けたらそこで終わり）
@@ -169,7 +170,7 @@ var E = (function () {
   /* ---- 退部・社会人・プロ ---- */
   function quitP(L) {
     const y = Math.floor((L.turn - 1) / 4), p = percentile(L);
-    return clamp(C.quit.base[y] * (1.5 - p) - (L.yearBest >= 2 ? 0.05 : 0) - (L.mode === "naka" ? 0.03 : 0), C.quit.min, C.quit.max);
+    return clamp((C.quit.base[y] * (1.5 - p) - (L.yearBest >= 2 ? 0.05 : 0) - (L.mode === "naka" ? 0.03 : 0)) * (L.hard ? C.hard.quitMul : 1), C.quit.min, C.quit.max);
   }
   function shakaiP(L) {
     const S = C.shakai, b = Math.max(L.best.agp, L.best.aks, L.best.jaf);
@@ -201,6 +202,7 @@ var E = (function () {
     else if (!L.quit && percentile(L) >= 0.8) { tier = "r"; title = T.face; key = "face"; }
     else if (L.quit) { tier = "n"; title = T.quit.replace("{時期}", L.quit.replace("大学", "")); key = "quit_" + L.quit.replace(/\D/g, ""); }
     else { tier = "n"; title = T.retire; key = "retire"; }
+    if (L.hard) title = C.hard.titlePrefix + title; // ハードモードは称号に「真・」
     const career = L.quit ? `大学1年春〜${L.quit}` : L.shakai ? "大学4年間＋社会人3年" : "大学4年間";
     return { tier, title, career, key };
   }
