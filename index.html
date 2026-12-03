@@ -79,7 +79,10 @@
         <span class="lbl">どのパートで生きる？</span>
         <div class="parts" id="parts"></div>
         <button class="btn" id="go" type="button">新歓に行く</button>
-        <button class="btn ghost zukan-open" type="button">図鑑を見る</button>
+        <div class="row2">
+          <button class="btn ghost rules-open" type="button">遊び方・ルール</button>
+          <button class="btn ghost zukan-open" type="button">図鑑を見る</button>
+        </div>
       </div>
     </section>
 
@@ -95,9 +98,11 @@
             </div>
             <span class="hardbadge" id="hardBadge" hidden>HARD</span>
             <span class="role" id="role">見習い</span>
+            <button class="tg rules-open" type="button" title="遊び方・ルール">？</button>
             <button class="tg" id="fast" type="button" aria-pressed="false" title="演出を速くする">速</button>
             <button class="tg" id="snd" type="button" aria-pressed="true" title="音">♪</button>
           </div>
+          <div class="horyu" id="horyu" title="保留玉（色が変わると期待度アップ）"></div>
           <div class="rail" id="rail"></div>
           <div class="goal" id="goal" aria-label="ゴール：3大会の優勝"></div>
           <div class="ttl" id="ttl"></div>
@@ -146,6 +151,85 @@
       <p class="note">保存したいときは画面をスクリーンショットしてね。</p>
     </section>
   </div>
+
+  <!-- ===== 遊び方・ルール（ここの文章を書きかえると説明が変わります） ===== -->
+  <template id="rulesTpl">
+    <p>アカペラ人生スロット</p>
+    <h2>遊び方・ルール</h2>
+    <div class="rules">
+      <div class="rs">
+        <h4>ゴール</h4>
+        <p><b>AGP・アカスパ・JAF の3大会すべてで優勝</b>すると「アカペラ三冠王」。三冠を目指して、大学4年間と社会人3年間を歌い抜こう。</p>
+      </div>
+      <div class="rs">
+        <h4>はじめに選ぶもの</h4>
+        <ul>
+          <li><b>名前・最初のバンド名</b>：空欄ならランダム</li>
+          <li><b>地方</b>：全国2万人のアカペラーを人口比で8地方に分けた中での順位も出る</li>
+          <li><b>パート</b>：リード／コーラス／ベース／パーカス。パーカスだけ能力の種類がちがう</li>
+          <li><b>モード</b>：ノーマルかハードモード</li>
+        </ul>
+      </div>
+      <div class="rs">
+        <h4>スロットで能力を育てる</h4>
+        <p>1年を春・夏・秋・冬に分け、季節ごとに「回す」を1回押す。6つの能力それぞれにリールがあり、止まった数字だけ能力が伸びる。</p>
+        <div class="tiers"><span class="t0">＋0</span><span class="t1">白 1〜2</span><span class="t2">青 3〜4</span><span class="t3">緑 5〜6</span><span class="t4">赤 7〜9</span><span class="t5">金 10〜13</span><span class="t6">虹 15〜20</span></div>
+        <p>能力は0〜100で、<b>S・A・B・C・D・E・F・G</b> の8段階。6つの合計が「総合」。</p>
+        <ul>
+          <li><b>得意</b>（金の枠）は当たりが出やすく、<b>苦手</b>は出にくい</li>
+          <li><b>素質</b>（のびしろ型〜神に選ばれし声）と<b>成長型</b>（早熟・普通・晩成）は最後まで秘密</li>
+        </ul>
+      </div>
+      <div class="rs">
+        <h4>演出</h4>
+        <ul>
+          <li><b>予告</b>：チャンス→アツい→激アツ→超激アツ→虹。ガセもある</li>
+          <li><b>リーチ</b>：赤以上のリールは最後にゆっくり止まる</li>
+          <li><b>復活</b>：ハズレに見えても、液晶が落ちてから大当たりになることがある</li>
+          <li><b>ハモり覚醒RUSH</b>：数季節のあいだ伸びが1.6倍</li>
+          <li><b>全開花</b>（6本とも赤以上）、<b>フリーズ</b>（6本とも虹）はめったに起きない</li>
+        </ul>
+      </div>
+      <div class="rs">
+        <h4>バンドと立場</h4>
+        <p>季節ごとに、新しいバンドから誘われることがある（最大5バンド）。上位の人や、金・虹が出た季節ほど誘われやすい。バンドの数で立場が決まり、<b>大会でも有利</b>になる。</p>
+        <div class="roles"><span>1 一途</span><span>2 掛け持ち</span><span>3 人気者</span><span>4 引っ張りだこ</span><span>5 エース</span></div>
+      </div>
+      <div class="rs">
+        <h4>大会</h4>
+        <ul>
+          <li><b>AGP</b>：毎年 夏の終わり</li>
+          <li><b>アカスパ</b>：毎年 冬の終わり（社会人1・2年目も）</li>
+          <li><b>JAF</b>：2年から 春の終わり（社会人3年目も）</li>
+        </ul>
+        <p>動画1次予選 → 地域2次予選 → 本選の順に進み、本選で「出場・入賞・優勝」が決まる。強さは、同期の中での順位・バンド数・学年・運で決まる。</p>
+        <p><b>敗者復活</b>：2次予選で負けても、ときどき敗者復活戦へ。ルーレットの目が3つそろえば本選に出場できる。</p>
+      </div>
+      <div class="rs">
+        <h4>分かれ道</h4>
+        <ul>
+          <li><b>インカレバンドの誘い</b>：2年と3年の冬、同期の上位15%に入っていると声がかかる。入ると伸びやすく大会に強いが、学内バンドより退部しやすい</li>
+          <li><b>退部</b>：1〜3年の冬に「サークルを続けるか」の判定。成績がいいほど続けやすい</li>
+          <li><b>社会人</b>：卒業時に続けるかが決まる。続けると社会人3年間も大会に出られ、3年目にはプロデビューのチャンスも</li>
+        </ul>
+      </div>
+      <div class="rs">
+        <h4>結果と図鑑</h4>
+        <p>最後に称号と結果カード（灰・青・金・虹・黒虹）が出る。全国と地方の順位、3大会の成績つきでシェアできる。称号・素質・できごとは<b>図鑑</b>に記録され、遊ぶたびに埋まっていく（このブラウザに保存）。</p>
+      </div>
+      <div class="rs">
+        <h4>ハードモード</h4>
+        <p>伸びにくく、大会の壁が高く、バンドに誘われにくく、退部しやすい。称号の頭に「真・」が付く。図鑑にはハード専用の欄もある。</p>
+      </div>
+      <div class="rs">
+        <h4>ボタン</h4>
+        <ul>
+          <li><b>速</b>：演出を速くする　<b>♪</b>：音のオン・オフ　<b>？</b>：この説明を開く</li>
+        </ul>
+      </div>
+    </div>
+    <button class="btn" data-v="1" type="button">わかった！</button>
+  </template>
 
   <!-- 大会・分かれ道などのポップアップ -->
   <div id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>

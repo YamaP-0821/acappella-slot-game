@@ -193,6 +193,7 @@
       if (p.g) { p.vy += p.g; p.vx *= 0.99; }
       cx.save(); cx.fillStyle = p.c;
       if (p.k === "c") { cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); }
+      else if (p.k === "n") { cx.font = `900 ${p.r}px serif`; cx.shadowColor = p.c; cx.shadowBlur = 14; cx.fillText(p.ch, p.x, p.y + Math.sin(p.a) * 6); }
       else if (p.k === "s") { cx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(p.a * 2)); cx.shadowColor = "#fff"; cx.shadowBlur = 12; star(p.x, p.y, p.r, p.a * 0.3); }
       else { cx.translate(p.x, p.y); cx.scale(Math.abs(Math.cos(p.a)), 1); cx.fillStyle = "#f2c230"; cx.beginPath(); cx.arc(0, 0, p.r * 0.7, 0, 7); cx.fill(); cx.fillStyle = "#fff6c2"; cx.beginPath(); cx.arc(-p.r * 0.2, -p.r * 0.2, p.r * 0.25, 0, 7); cx.fill(); }
       cx.restore();
@@ -288,10 +289,77 @@
   const log = (t, text) => $("#log").insertAdjacentHTML("afterbegin", `<li><span class="t">${esc(t)}</span>${esc(text)}</li>`);
 
   /* =================== 1季節を回す =================== */
+  /* =================== パチンコ演出（強化） =================== */
+  const vib = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  const HORYU = ["#ffffff", "#ffffff", "#3d8bff", "#2fd47a", "#ff3b4a", "#ffd34d", "rb"];
+  // 保留変化：回す前に保留玉の色が変わる（期待度の目安。ガセもある）
+  async function horyu(lv) {
+    const el = $("#horyu");
+    if (!el) return;
+    let target = lv >= 3 ? (Math.random() < 0.7 ? lv : lv - 1) : Math.random() < 0.08 ? 2 : 0;
+    el.className = "horyu";
+    if (target < 2) return;
+    for (let k = 2; k <= target; k++) {
+      el.className = "horyu c" + k + " pop";
+      if (AC()) { const t = ac.currentTime; tone("square", 600 + k * 220, 2400, t, 0.18, 0.1); bell(1568 + k * 200, t + 0.05, 0.4, 0.1); }
+      vib(30); await sleep(380);
+    }
+  }
+  // ステップアップ予告：STEP1→STEP2→…と上がっていく
+  async function stepUp(lv) {
+    const steps = Math.max(0, lv - 1), col = [3, 3, 4, 4, 5, 6];
+    for (let s = 1; s <= steps; s++) {
+      lcdShow(`STEP ${s}`, col[s] || 6, "step", 520);
+      if (AC()) { const t = ac.currentTime; tone("square", 440 * Math.pow(1.26, s), null, t, 0.16, 0.12); bell(1320 * Math.pow(1.12, s), t + 0.04, 0.3, 0.08); }
+      if (s >= 3) strobe(s >= 5 ? RAINBOW : ["#ff2a2a", "#ffe066"], 2, 50);
+      await sleep(430);
+    }
+  }
+  // 群予告：音符の群れが画面を横切る
+  function swarm(n = 40, rb = false) {
+    cv.width = innerWidth; cv.height = innerHeight;
+    const cols = rb ? RAINBOW : ["#ffe27a", "#ffffff", "#ffd34d"];
+    for (let i = 0; i < n; i++) ps.push({ k: "n", x: -40 - Math.random() * cv.width * 0.8, y: cv.height * (0.15 + Math.random() * 0.6), vx: 9 + Math.random() * 6, vy: (Math.random() - 0.5) * 1.2, r: 16 + Math.random() * 18, a: Math.random() * 6, c: cols[i % cols.length], life: 160, ch: ["♪", "♫", "♬"][i % 3] });
+    if (!raf) raf = requestAnimationFrame(loop);
+    if (AC()) { const t = ac.currentTime; for (let i = 0; i < 10; i++) bell(1568 + Math.random() * 1500, t + i * 0.06, 0.2, 0.05); }
+  }
+  // 擬似連：いったん全部「？」で止まって、また回り出す（擬似2・擬似3）
+  async function giji(count) {
+    for (let k = 2; k <= count; k++) {
+      await sleep(450);
+      for (let i = 0; i < 6; i++) { const w = $("#w" + i); w.className = "win"; w.querySelector(".strip").innerHTML = cell(0, "?", "land"); }
+      S.stop(4); vib(40); await sleep(380);
+      lcdShow(`擬似${k}`, k >= 3 ? 6 : 5, "", 900); strobe(k >= 3 ? RAINBOW : GOLD, 3, 60); shake(); S.yokoku(k >= 3 ? 6 : 4);
+      for (let i = 0; i < 6; i++) startSpin(i);
+      await sleep(800);
+    }
+  }
+  // PUSHボタン：押すまで（または数秒たつまで）止まらない
+  async function pushButton(t) {
+    const lcd = $("#cab .lcd");
+    lcd.insertAdjacentHTML("beforeend", `<button type="button" class="pushbtn${t >= 6 ? " rb" : ""}" id="pushBtn"><span>PUSH!</span></button>`);
+    const b = $("#pushBtn");
+    S.yokoku(5); vib([60, 40, 60]);
+    await new Promise((res) => { const to = setTimeout(res, fast ? 2000 : 5000); b.addEventListener("click", () => { clearTimeout(to); res(); }, { once: true }); });
+    b.classList.add("pressed"); vib(200);
+    if (AC()) { const n = ac.currentTime; tone("sawtooth", 80, 3000, n, 0.6, 0.25); noise(n, 0.4, 0.4, 600); }
+    strobe(t >= 6 ? RAINBOW : GOLD, 6, 55); shake(true);
+    await sleep(350); b.remove();
+  }
+  // 役物：虹のとき、上から王冠が落ちてくる
+  function yakumono() {
+    const lcd = $("#cab .lcd");
+    lcd.insertAdjacentHTML("beforeend", `<div class="yakumono" id="yaku"><svg viewBox="0 0 100 64" aria-hidden="true"><defs><linearGradient id="ykg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#f7c948"/><stop offset=".55" stop-color="#a86400"/><stop offset="1" stop-color="#ffd34d"/></linearGradient></defs><path d="M8 54 L4 16 L28 34 L50 6 L72 34 L96 16 L92 54 Z" fill="url(#ykg)" stroke="#3a1600" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="50" width="84" height="10" rx="2" fill="url(#ykg)" stroke="#3a1600" stroke-width="3"/><circle cx="50" cy="38" r="6" fill="#e3262f"/><circle cx="28" cy="42" r="4" fill="#1e6bff"/><circle cx="72" cy="42" r="4" fill="#1e6bff"/></svg></div>`);
+    if (AC()) { const n = ac.currentTime; tone("sine", 220, 40, n + 0.45, 0.5, 0.9); noise(n + 0.45, 0.3, 0.5, 200); }
+    setTimeout(() => { shake(true); vib([100, 50, 200]); }, 450);
+    setTimeout(() => { const y = $("#yaku"); if (y) y.remove(); }, 2200);
+  }
+
   async function spinTurn() {
     if (busy || !L || L.done) return;
     busy = true; $("#spin").disabled = true; AC();
     const before = E.total(L), o = E.rollTurn(L), lv = o.freeze ? 0 : E.yokoku(o);
+    await horyu(lv);
     S.press(); S.jaraStart(); rays("on"); $("#cab").classList.add("spinning");
     for (let i = 0; i < 6; i++) startSpin(i);
     if (o.rush === "in") { word(C.rush.name, 6); S.yokoku(5); await sleep(1100); }
@@ -302,18 +370,30 @@
       for (let i = 0; i < 6; i++) { stopReel(i, 6, o.gains[i]); await sleep(120); }
       strobe(RAINBOW, 10); shake(true); party(6); S.party(6); word("全員 虹！", 6); await sleep(1400);
     } else {
-      if (lv) { S.yokoku(lv); if (lv >= 4) { rays(lv >= 6 ? "rb" : "hot"); strobe(lv >= 6 ? RAINBOW : ["#ff2a2a", "#ffe066"], 3, 60); } word(C.yokoku[lv], Math.min(6, lv + 1)); await sleep(900); }
-      else await sleep(500);
+      if (lv) {
+        if (lv >= 4) swarm(lv >= 6 ? 70 : 40, lv >= 6);
+        if (lv >= 3) await stepUp(lv);
+        S.yokoku(lv); vib(lv >= 4 ? [50, 30, 50] : 30);
+        if (lv >= 4) { rays(lv >= 6 ? "rb" : "hot"); strobe(lv >= 6 ? RAINBOW : ["#ff2a2a", "#ffe066"], 3, 60); }
+        word(C.yokoku[lv], Math.min(6, lv + 1)); await sleep(900);
+      } else await sleep(500);
+      // 擬似連（金・虹・全開花のときに出やすい）
+      if (o.best >= 5 && Math.random() < 0.5) await giji(o.best >= 6 || o.bloom ? 3 : 2);
+      else if (o.best === 4 && Math.random() < 0.12) await giji(2);
       const idx = [0, 1, 2, 3, 4, 5];
       const norm = idx.filter((i) => o.tiers[i] < 4);
       const reach = idx.filter((i) => o.tiers[i] >= 4).sort((a, b) => o.tiers[a] - o.tiers[b]);
       for (const i of norm) { stopReel(i, o.tiers[i], o.gains[i]); await sleep(200); }
+      let pushed = false;
       for (const i of reach) {
         const t = o.tiers[i], w = $("#w" + i);
         $("#cab").classList.add("hot"); w.classList.add("slow", "reach"); if (t >= 6) w.classList.add("r6");
         rays(t >= 6 ? "rb" : "hot"); S.reach(t); strobe(t >= 6 ? RAINBOW : ["#ff2a2a", "#ffffff"], 4, 60);
         if (t >= 5) cutIn(t, C.cutIn[t]);
+        vib(t >= 5 ? [80, 40, 80] : 40);
         await sleep(700 + t * 140);
+        // 金・虹のリーチはPUSHボタン（1回の回転につき1回）
+        if (t >= 5 && !pushed) { pushed = true; await pushButton(t); }
         // 復活：虹の「＋0から復活」に加えて、赤・金・虹のリーチでもときどきハズレに見せてから復活する（結果は変わらない）
         if (i === o.revive) await reviveSeq(i, t, o.gains[i], true);
         else if (Math.random() < (t === 4 ? 0.25 : t === 5 ? 0.35 : 0.3)) { L.counts.fakeRevive = (L.counts.fakeRevive || 0) + 1; await reviveSeq(i, t, o.gains[i], false); }
@@ -321,7 +401,8 @@
         $("#cab").classList.remove("hot"); await sleep(250);
       }
       if (o.bloom) { word("全開花", 6); strobe(RAINBOW, 8); shake(true); }
-      if (o.best >= 5) { $("#cab").classList.add("win"); party(o.best); S.party(o.best); word(o.best >= 6 ? "虹 大当たり！！" : "金 大当たり！", o.best); await sleep(1200); $("#cab").classList.remove("win"); } else S.small(o.best);
+      if (o.best >= 6) yakumono();
+      if (o.best >= 5) { vib(o.best >= 6 ? [200, 80, 200, 80, 400] : [150, 60, 150]); $("#cab").classList.add("win"); party(o.best); S.party(o.best); word(o.best >= 6 ? "虹 大当たり！！" : "金 大当たり！", o.best); await sleep(1200); $("#cab").classList.remove("win"); } else S.small(o.best);
     }
     S.jaraStop(); rays("");
     $("#cab").classList.remove("hot", "spinning");
@@ -525,6 +606,7 @@
       順位: E.rank(L).toLocaleString(), 上位: Math.max(0.1, +((E.rank(L) / C.cohort) * 100).toFixed(1)), 素質: C.talent.names[L.talent], 成長型: C.growthTypes.names[L.gtype],
       AGP: pl(b.agp), アカスパ: pl(b.aks), JAF: pl(b.jaf), ゴール: won, 残り: 3 - won, 歴: r.career,
       最高能力: `${L.P.stats[top]}${E.gradeOf(L.vals[top])[1]}`, URL: location.href.split("#")[0], タグ: C.shareTag,
+      煽り: C.shareHype[r.tier] || "", 絵文字: C.shareEmoji[r.tier] || "🎤",
     };
     renderShare(0);
     const zk = zukanRecord(L, r);
@@ -575,6 +657,9 @@
   document.addEventListener("pointerdown", (e) => { const b = e.target.closest("button, a.btn"); if (b && b.id !== "spin" && !b.disabled) S.btn(); });
   $("#parts").addEventListener("click", (e) => { const b = e.target.closest(".part"); if (!b) return; part = +b.dataset.i; renderParts(); });
   document.querySelectorAll(".zukan-open").forEach((b) => b.addEventListener("click", openZukan));
+  // 遊び方・ルール（index.html の <template id="rulesTpl"> の中身を出す）
+  function openRules() { if (!busy) modal($("#rulesTpl").innerHTML); }
+  document.querySelectorAll(".rules-open").forEach((b) => b.addEventListener("click", openRules));
   $("#modes").addEventListener("click", (e) => { const b = e.target.closest(".mode:not([disabled])"); if (!b) return; hardOn = b.dataset.m === "1"; renderModes(); });
   $("#regions").addEventListener("click", (e) => { const b = e.target.closest(".region"); if (!b) return; region = +b.dataset.i; renderRegions(); });
   $("#go").addEventListener("click", start);
@@ -718,7 +803,7 @@
     $("#lineshare").href = "https://line.me/R/share?text=" + encodeURIComponent(t);
     // X の文字数（日本語などは2、英数字は1で数える。URLは23）
     let n = 0;
-    t.replace(/https?:\/\/\S+/g, () => { n += 23; return ""; }).split("").forEach((ch) => (n += ch.charCodeAt(0) < 0x1100 ? 1 : 2));
+    [...t.replace(/https?:\/\/\S+/g, () => { n += 23; return ""; })].forEach((ch) => (n += ch.codePointAt(0) < 0x1100 ? 1 : 2));
     const c = $("#shareCount");
     c.textContent = `Xの文字数：${n} / 280`;
     c.classList.toggle("over", n > 280);
@@ -735,4 +820,6 @@
   renderParts();
   renderRegions();
   renderModes();
+  // 初めて開いた人には、ルールを一度だけ自動で見せる
+  try { if (!localStorage.getItem("acaslot-rules")) { localStorage.setItem("acaslot-rules", "1"); setTimeout(openRules, 600); } } catch (e) {}
 })();
