@@ -66,10 +66,10 @@ var E = (function () {
   function yokoku(o) {
     const b = o.best, r = Math.random();
     if (b === 6) return 6;
-    if (b === 5) return r < 0.75 ? 5 : r < 0.88 ? 4 : 0;
-    if (b === 4) return r < 0.5 ? 4 : r < 0.7 ? 3 : 0;
-    if (b === 3) return r < 0.3 ? 3 : r < 0.45 ? 2 : 0;
-    return r < 0.04 ? 4 : r < 0.12 ? 2 : 0;
+    if (b === 5) return r < 0.6 ? 5 : r < 0.75 ? 4 : 0;
+    if (b === 4) return r < 0.35 ? 4 : r < 0.5 ? 3 : 0;
+    if (b === 3) return r < 0.15 ? 3 : r < 0.25 ? 2 : 0;
+    return r < 0.015 ? 4 : r < 0.05 ? 2 : 0; // ガセ予告
   }
   function apply(L, o) {
     for (let i = 0; i < 6; i++) L.vals[i] = clamp(L.vals[i] + o.gains[i], 0, 100);
@@ -138,8 +138,9 @@ var E = (function () {
     const c = C.contests[key], y = L.turn > 16 ? 3 : Math.floor((L.turn - 1) / 4);
     if (L.mode === "naka" && Math.random() < C.naka.skipP) return { skip: true, c };
     // チームの強さ：同期の中での位置＋バンドの数＋インカレ−学年の若さ＋運
-    const th = invPhi(percentile(L)) + C.bands.contestBonus[Math.min(L.bands.length, 5) - 1] + (L.mode === "gachi" ? C.gachi.teamBonus : 0) - (3 - y) * 0.35 + gauss() * 0.45 - (L.hard ? C.hard.contestPlus : 0);
-    const rounds = [], pass = (k) => Math.random() < sigmoid(1.7 * (th - c.opp[k]));
+    const th = invPhi(percentile(L)) + C.bands.contestBonus[Math.min(L.bands.length, 5) - 1] + (L.mode === "gachi" ? C.gachi.teamBonus : 0) - (3 - y) * 0.35 + gauss() * (C.contestNoise != null ? C.contestNoise : 0.45) - (L.hard ? C.hard.contestPlus : 0);
+    const slope = C.contestSlope || 1.7; // 大きいほど実力どおりの結果になりやすい
+    const rounds = [], pass = (k) => Math.random() < sigmoid(slope * (th - c.opp[k]));
     let pl = 0;
     // 動画1次予選 → 地域2次予選（負けたらそこで終わり）
     for (let r = 0; r < 2; r++) {
@@ -147,7 +148,7 @@ var E = (function () {
       rounds.push({ n: C.rounds[r], win, txt: win ? "通過" : "敗退" });
       if (!win) {
         // 2次予選で負けたとき、一定の確率で敗者復活戦（ルーレット）へ。そろえば本選出場
-        if (r === 1 && Math.random() < C.revival.p) {
+        if (r === 1 && c.revival && Math.random() < C.revival.p) {
           const ok = Math.random() < C.revival.win;
           rounds.push({ n: C.revival.name, win: ok, txt: ok ? "復活" : "敗退", revival: true });
           if (ok) { pl = 2; L.counts.revival = (L.counts.revival || 0) + 1; }

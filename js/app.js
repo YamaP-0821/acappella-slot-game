@@ -296,7 +296,8 @@
   async function horyu(lv) {
     const el = $("#horyu");
     if (!el) return;
-    let target = lv >= 3 ? (Math.random() < 0.7 ? lv : lv - 1) : Math.random() < 0.08 ? 2 : 0;
+    // 保留変化は期待度が高いときだけ、ときどき起きる
+    let target = lv >= 4 ? (Math.random() < 0.55 ? lv : 0) : lv === 3 ? (Math.random() < 0.25 ? 3 : 0) : Math.random() < 0.03 ? 2 : 0;
     el.className = "horyu";
     if (target < 2) return;
     for (let k = 2; k <= target; k++) {
@@ -371,15 +372,15 @@
       strobe(RAINBOW, 10); shake(true); party(6); S.party(6); word("全員 虹！", 6); await sleep(1400);
     } else {
       if (lv) {
-        if (lv >= 4) swarm(lv >= 6 ? 70 : 40, lv >= 6);
-        if (lv >= 3) await stepUp(lv);
+        if (lv >= 5 && Math.random() < 0.5) swarm(lv >= 6 ? 70 : 40, lv >= 6);
+        if (lv >= 4 && Math.random() < 0.6) await stepUp(lv);
         S.yokoku(lv); vib(lv >= 4 ? [50, 30, 50] : 30);
         if (lv >= 4) { rays(lv >= 6 ? "rb" : "hot"); strobe(lv >= 6 ? RAINBOW : ["#ff2a2a", "#ffe066"], 3, 60); }
         word(C.yokoku[lv], Math.min(6, lv + 1)); await sleep(900);
       } else await sleep(500);
       // 擬似連（金・虹・全開花のときに出やすい）
-      if (o.best >= 5 && Math.random() < 0.5) await giji(o.best >= 6 || o.bloom ? 3 : 2);
-      else if (o.best === 4 && Math.random() < 0.12) await giji(2);
+      if (o.best >= 5 && Math.random() < 0.25) await giji(o.best >= 6 || o.bloom ? 3 : 2);
+      else if (o.best === 4 && Math.random() < 0.04) await giji(2);
       const idx = [0, 1, 2, 3, 4, 5];
       const norm = idx.filter((i) => o.tiers[i] < 4);
       const reach = idx.filter((i) => o.tiers[i] >= 4).sort((a, b) => o.tiers[a] - o.tiers[b]);
@@ -393,15 +394,15 @@
         vib(t >= 5 ? [80, 40, 80] : 40);
         await sleep(700 + t * 140);
         // 金・虹のリーチはPUSHボタン（1回の回転につき1回）
-        if (t >= 5 && !pushed) { pushed = true; await pushButton(t); }
+        if (t >= 5 && !pushed && Math.random() < (t >= 6 ? 0.8 : 0.45)) { pushed = true; await pushButton(t); }
         // 復活：虹の「＋0から復活」に加えて、赤・金・虹のリーチでもときどきハズレに見せてから復活する（結果は変わらない）
         if (i === o.revive) await reviveSeq(i, t, o.gains[i], true);
-        else if (Math.random() < (t === 4 ? 0.25 : t === 5 ? 0.35 : 0.3)) { L.counts.fakeRevive = (L.counts.fakeRevive || 0) + 1; await reviveSeq(i, t, o.gains[i], false); }
+        else if (Math.random() < (t === 4 ? 0.12 : t === 5 ? 0.2 : 0.2)) { L.counts.fakeRevive = (L.counts.fakeRevive || 0) + 1; await reviveSeq(i, t, o.gains[i], false); }
         else { stopReel(i, t, o.gains[i]); if (t >= 5) { strobe(t >= 6 ? RAINBOW : GOLD, t >= 6 ? 8 : 5); shake(true); rays("rb"); } }
         $("#cab").classList.remove("hot"); await sleep(250);
       }
       if (o.bloom) { word("全開花", 6); strobe(RAINBOW, 8); shake(true); }
-      if (o.best >= 6) yakumono();
+      if (o.best >= 6 && Math.random() < 0.6) yakumono();
       if (o.best >= 5) { vib(o.best >= 6 ? [200, 80, 200, 80, 400] : [150, 60, 150]); $("#cab").classList.add("win"); party(o.best); S.party(o.best); word(o.best >= 6 ? "虹 大当たり！！" : "金 大当たり！", o.best); await sleep(1200); $("#cab").classList.remove("win"); } else S.small(o.best);
     }
     S.jaraStop(); rays("");
